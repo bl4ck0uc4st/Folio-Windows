@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a Windows, strictly offline adaptation of bl4ck0uc4st/folio.
+"""Build a Windows, local-first adaptation of bl4ck0uc4st/folio.
 
 Usage: python build_windows.py PATH_TO_UPSTREAM [OUTPUT_DIRECTORY]
 Uses the upstream prebuilt HTML as the library/font payload. No npm needed.
@@ -94,52 +94,27 @@ def patch_editor(text):
     return source_text("editor_text.js") + "\n" + text
 
 
-def local_scan(text):
-    # Keep all of the original crop, cleanup, rotation, and PDF export code.
-    # Remove the helper, QR generation, pairing, polling, and LAN code entirely.
-    text = "/* ---------- Local scan cleanup: no network helper ---------- */\n" + text[text.index("const SCAN_FILTERS"):]
+def phone_scan(text):
+    # Retain upstream detection, crop, cleanup, rotation, and PDF creation.
+    text = text[text.index("const SCAN_FILTERS"):]
     text = replace_once(text,
         "desc: 'Use your phone’s camera to scan paper documents. Photos travel over your own Wi‑Fi straight to this Mac.',",
-        "desc: 'Import document photos or scans from this PC. Straighten pages, clean up shadows, and save a PDF locally.',")
+        "desc: 'Scan with your phone and watch pages appear here over your own Wi-Fi. Straighten, clean up, and save the PDF on this PC.',")
     text = replace_once(text,
         "blurb: 'Scan paper with your phone. Pages straighten and clean up automatically.',",
-        "blurb: 'Straighten and clean up document photos saved on this PC.',")
-    text = replace_once(text,
-        "state: { pages: [], conn: 'off', helper: null, session: null, done: false, filter: 'document', size: 'fit', seen: new Set(), fetching: new Set() },",
-        "state: { pages: [], filter: 'document', size: 'fit' },")
-    text = replace_once(text,
-        "  leave() { clearInterval(this.timer); this.timer = null; },\n", "")
-    text = replace_once(text,
-        "    // Phone pages get their place when they are announced, so they stay in the order they were taken.\n",
-        "    // Local imports keep the order selected in the file picker.\n")
+        "blurb: 'Scan with your phone. Pages appear on this PC automatically.',")
+    text = replace_once(text, "session: null, done: false,", "session: null, generation: 0, done: false,")
+    text = replace_once(text, "  leave() { clearInterval(this.timer); this.timer = null; },\n", "")
     start = text.index("  /* ----- Talking to the helper ----- */")
     end = text.index("  /* ----- Views ----- */", start)
-    text = text[:start] + """  newScan() {
-    for (const p of this.state.pages) if (p.thumb) URL.revokeObjectURL(p.thumb);
-    this.state.pages = [];
-    render();
-  },
-""" + text[end:]
-    text = replace_once(text, "    this.startPolling();\n", "")
+    text = text[:start] + "  ...PHONE_SCAN_METHODS,\n" + text[end:]
     start = text.index("  renderConnect() {")
     end = text.index("  renderPages(initial) {", start)
-    text = text[:start] + """  renderConnect() {
-    if (!this.connectEl) return;
-    this.connectEl.replaceChildren(
-      h('span', { class: 'scan-pill on' }, h('i'), 'Local files only'),
-      h('h2', { class: 'local-scan-title' }, 'Paper to PDF, on your PC'),
-      h('ol', { class: 'scan-steps' },
-        h('li', null, h('strong', null, 'Save your scans or photos'), h('span', null, 'Use images already on your computer. A scanner can save pages as JPG or PNG first.')),
-        h('li', null, h('strong', null, 'Add and check the pages'), h('span', null, 'Choose images below, or drag them here. Drag pages to reorder; double-click to adjust corners.')),
-        h('li', null, h('strong', null, 'Choose a look and save'), h('span', null, 'Use Clean, Grayscale, Black & white, or Original. Then choose Create PDF.'))),
-      button('Choose images…', 'image', openPicker, 'btn primary local-scan-choose'),
-      h('p', { class: 'scan-fine' }, 'Everything runs in this window. No pairing, phone connection, account, or internet is needed.'));
-  },
-""" + text[end:]
-    start = text.index("    if (p.source === 'phone' && st.conn !== 'off') {")
-    end = text.index("    this.renderPages();", start)
     text = text[:start] + text[end:]
-    return text
+    text = replace_once(text,
+        "      st.seen.add(p.id);",
+        "      st.seen.add(p.id);\n      helperFetch(`/api/delete?id=${encodeURIComponent(p.id)}`, { method: 'POST' }).catch(() => {});")
+    return source_text("phone_scan.js") + "\n" + text
 
 
 PRIVACY_HANDLER = """  $('#stamp').addEventListener('click', () => {
@@ -148,9 +123,9 @@ PRIVACY_HANDLER = """  $('#stamp').addEventListener('click', () => {
       body: h('div', { class: 'local-privacy' },
         h('p', null, 'Folio Windows opens the files you choose, processes them in your browser, and saves results through your browser’s download controls.'),
         h('ul', null,
-          h('li', null, 'Works with Wi-Fi turned off. All code, fonts, and PDF libraries are inside this HTML file.'),
-          h('li', null, 'The page blocks internet, local-network, and localhost connections. There is no server or phone helper.'),
-          h('li', null, 'Opened documents are held in memory. Close all Folio windows when you finish.'),
+          h('li', null, 'PDF tools and existing-image imports work with Wi-Fi turned off. Receiving new phone scans needs your private Wi-Fi, but no internet connection.'),
+          h('li', null, 'The page blocks internet connections. Scan to PDF can connect only to the scanner helper on this PC (127.0.0.1:47321). Your phone sends photos directly to that helper over your private Wi-Fi.'),
+          h('li', null, 'Opened documents and received scans are held in memory. Save your PDF, stop phone scanning, and close Folio when finished.'),
           h('li', null, 'Tool settings stay in this browser. A signature is remembered only if you select “Remember on this PC”.'),
           h('li', null, 'For files to remain only on this PC, choose a folder outside OneDrive, Dropbox, or other synced locations when saving.')),
         h('p', { class: 'hint' }, 'This page controls its own connections. Your browser, extensions, and Windows have their own settings.'),
@@ -167,7 +142,7 @@ PRIVACY_HANDLER = """  $('#stamp').addEventListener('click', () => {
 
 def patch_module(name, text):
     if name == "41-scan.js":
-        text = local_scan(text)
+        text = phone_scan(text)
     elif name == "10-shell.js":
         text = replace_once(text, "const USER_NAME = 'Vraj';", source_text("greeting.js"))
         start = text.index("function greeting() {", text.index("const TOOL_WORDS"))
@@ -176,7 +151,7 @@ def patch_module(name, text):
         text = replace_once(text, "h('h1', null, greeting()),", "h('div', { class: 'greeting-title' }, h('h1', { id: 'home-greeting' }, greeting()), button('Personalize', null, personalizeGreeting, 'btn quiet small', 'Choose the name in your greeting')),")
         text = replace_once(text,
             "scan: 'phone camera paper document'",
-            "scan: 'local image scanner paper cleanup document'")
+            "scan: 'phone mobile camera wifi QR local image scanner paper cleanup document'")
         text = replace_once(text,
             "Open it in Preview and use File › Print › Save as PDF first.",
             "Open it in a PDF viewer and use Print › Microsoft Print to PDF first.") if "Open it in Preview" in text else text
@@ -243,30 +218,27 @@ def build(upstream, output):
     if count != 1:
         raise ValueError(f"Expected one application script; got {count}")
     html = windows_text(html)
-    html = replace_once(html,
-        "connect-src http://127.0.0.1:47321 blob: data:;",
-        "connect-src blob: data:;")
-    html = replace_once(html,
-        "<!-- Network lock: this page may not connect to anything except the optional scan helper running on this PC (127.0.0.1). -->",
-        "<!-- Network lock: no HTTP, HTTPS, WebSocket, LAN, or localhost connections. Only in-memory blob/data resources are allowed. -->")
+    html = html.replace('Files are never uploaded', 'Never sent to the cloud')
+    html = html.replace('files are never uploaded', 'files are never sent to the cloud')
+    if "connect-src http://127.0.0.1:47321 blob: data:;" not in html:
+        raise ValueError("Expected the pinned loopback-only network policy")
     html = replace_once(html, "<title>Folio</title>", "<title>Folio Windows</title>")
     html = replace_once(html, '<div class="brand-sub">PDF tools that work offline</div>',
         '<div class="brand-sub">PDF tools · fully offline</div>')
     html = replace_once(html, '<div class="brand-name">Folio</div>',
         '<div class="brand-name">Folio <span class="windows-edition">WINDOWS</span></div>')
-    # No embedded phone helper or QR library is shipped in this edition.
-    html, count = re.subn(r'<script type="text/plain" id="scan-helper-src">.*?</script>\n?', '', html, count=1, flags=re.S)
+    # Keep the QR library and replace the embedded helper with this edition.
+    import base64
+    helper = (Path(__file__).resolve().parent.parent / "folio-scan-helper.py").read_text(encoding="utf-8")
+    html, count = re.subn(r'(<script type="text/plain" id="scan-helper-src">).*?(</script>)',
+                         lambda m: m[1] + base64.b64encode(helper.encode("utf-8")).decode("ascii") + m[2],
+                         html, count=1, flags=re.S)
     if count != 1:
         raise ValueError("Embedded helper not found")
-    qrcode_pattern = r'<script>//-+\n//\n// QR Code Generator for JavaScript.*?</script>\n?'
-    html, count = re.subn(qrcode_pattern, '', html, count=1, flags=re.S)
-    if count != 1:
-        raise ValueError("Embedded QR generator not found")
+    (output / "folio-scan-helper.py").write_text(helper, encoding="utf-8")
     css = (Path(__file__).parent / "windows.css").read_text(encoding="utf-8")
     html = replace_once(html, "</style>", css + "\n</style>")
     html = re.sub(r"(?m)^//# sourceMappingURL=.*$", "", html)
-    if "SCAN_ORIGIN" in html or "helperFetch(" in html:
-        raise ValueError("Network helper code survived the build")
     target = output / "Folio-Windows.html"
     target.write_text(html, encoding="utf-8")
     (output / "application-check.js").write_text(app, encoding="utf-8")

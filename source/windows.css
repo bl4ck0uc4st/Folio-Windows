@@ -23,3 +23,8 @@
 @media (max-width: 600px) {
   .windows-edition { display: none; }
 }
+
+.scan-manual { margin-top: 18px; font-size: 12px; }
+.scan-manual summary { cursor: pointer; color: var(--ink); }
+.scan-manual .btn { margin: 10px 0; }
+.scan-manual .cmd .btn { margin: 0; }

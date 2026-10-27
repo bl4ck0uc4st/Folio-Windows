@@ -9,20 +9,24 @@ GET STARTED
 4. Pick a tool, then choose files or drag files into it.
 5. Click the main action button to save your result.
 
-No installer, account, Python, Node.js, administrator access, or server is
-needed to use the app. The HTML file contains the application and libraries.
-The source folder is optional; it is only for rebuilding the adaptation.
+The PDF tools need no installer, account, Python, Node.js, or server.
+The HTML file contains the application and libraries. Phone scanning uses
+the optional local Python helper described below. The source folder is
+optional and is only for rebuilding the adaptation.
 
 KEEP FILES ONLY ON THIS COMPUTER
 - All document processing happens in your browser on this computer.
-- The app blocks internet, LAN, and localhost connections. The phone helper
-  has been removed. You can turn Wi-Fi off and continue using every tool.
+- The desktop app blocks internet connections. Its only HTTP exception is
+  the optional scanner helper on this PC at 127.0.0.1:47321.
+- PDF tools and PC image imports work with Wi-Fi off. Phone scanning needs
+  both devices on the same private network, but no internet connection.
 - Save the app and results outside OneDrive, Dropbox, network shares, and
   other synchronized folders if you want them only on this computer.
 - To choose a save folder each time, enable "Ask me what to do with each
   download" in Edge or "Ask where to save each file before downloading" in
   Chrome's Downloads settings. The app uses your browser's download controls.
-- Opened files are held in memory. Close all Folio windows when finished.
+- Opened files and received scans are held in memory. Stop the scanner
+  and close Folio when finished. The helper does not write photos to disk.
 - Settings are stored in this browser. Signatures are stored only when you
   select "Remember on this PC". Click the privacy stamp at the lower left
   for details or to forget saved signatures.
@@ -60,11 +64,38 @@ Ctrl+Y         Redo in the editor.
 Ctrl+D         Duplicate the selected annotation.
 Delete         Remove the selected annotation/page where supported.
 
-SCANS
-Scan pages to JPG/PNG using your scanner's software, or choose photos already
-saved on this PC. Open Scan to PDF, add images, adjust the corners, choose
-Original/Clean/Grayscale/Black & white, and create a PDF.
-This edition does not connect to a phone or a network scanning helper.
+SCAN FROM YOUR PHONE
+1. Install Python 3.8 or newer on the PC if needed (python.org).
+   The helper needs no extra packages.
+2. Connect the phone and PC to the same trusted private Wi-Fi/network.
+3. Open Start-Phone-Scan.cmd from this extracted folder. Keep its console
+   open. It starts the local helper and opens Scan to PDF in Edge/Chrome.
+4. Scan the QR code with the phone camera and open the link.
+5. Choose Take photo or Choose from Photos. Pages appear automatically on
+   the PC. Tap Send to PC when finished.
+6. On the PC, check/crop/reorder/clean the pages, then choose Create PDF.
+7. Choose Stop phone scanning, or close the helper console window.
+
+If Windows Firewall asks, allow Python on Private networks. Allow local
+network access for this app if Edge/Chrome asks. The launcher does not
+change firewall rules or browser security settings.
+
+Photos travel directly from phone to PC over local HTTP. Use a trusted
+private network; no cloud service is involved. The QR link is a temporary
+secret. The helper holds photos in memory until New scan or shutdown, and
+stops after 30 minutes without scanning. The browser keeps received pages
+until cleared or closed. Reopen Start-Phone-Scan.cmd for a new session.
+
+If the QR link cannot open, check both devices are on the same network and
+avoid isolated guest Wi-Fi. For a VPN or multiple adapters, open a terminal
+in this folder and run:
+  python folio-scan-helper.py --address 192.168.1.20
+Replace the example with your PC's own private IPv4 address. If the helper
+is already running, use its existing tab or close it before restarting.
+
+You can also add scans or photos already saved on the PC. These imports
+need neither Python nor a phone. If you use only the HTML file, expand
+Using just the HTML file? in Scan to PDF for manual helper setup.
 
 KNOWN LIMITATIONS
 - Office conversion reconstructs the layout; complex documents may differ

@@ -1,31 +1,36 @@
-﻿FOLIO WINDOWS 1.1 — VALIDATION
+﻿FOLIO WINDOWS 1.2 — VALIDATION
 
-Validated on October 18, 2026.
-Browser: Chromium 153 on Linux. Windows itself and the native launcher were
-not available for execution. The Windows launcher was reviewed statically.
+Rebuilt and checked on October 27, 2026.
+Browser: Chromium 153 on Linux; phone page used mobile browser emulation.
+Native Windows, firewall prompts, physical QR scanning, phone camera capture,
+and Wi-Fi hardware were not available for testing. Windows launchers were
+reviewed statically.
 
-69 general browser checks passed, covering all 18 tool screens and PDF
-workflows, Windows shortcuts, signature storage, offline reload/export, and
-CSP blocking of internet, LAN, localhost, WebSocket, image, and beacon requests.
-42 general exported-file checks passed with independent PDF/Office readers.
+Current build:
+- 42 greeting/existing-text browser checks passed: PC-name personalization,
+  live local-time greeting, original-font preview, fractional sizes, colour,
+  style boundaries, spacing, no-op edits, and undo/redo.
+- 21 exported-text PDF checks passed for standard, embedded TrueType and
+  Identity-H CID fonts with independent PDF readers.
+- 28 phone-scanning browser checks passed using the actual Python helper:
+  pairing, QR display, camera-input attributes, automatic page arrival,
+  capture order, completion, offline PDF export, restored phone previews,
+  removal from either screen, mixed PC/phone imports, failed resets, new
+  scans, stale uploads, navigation, all 18 tool screens, helper shutdown,
+  memory clearing, and the desktop network exception.
+- 16 real-HTTP helper tests passed for authentication, Host/origin checks,
+  preflight, phone-page CSP, uploads/downloads, limits, invalid requests,
+  stale sessions, reset, idle timing, and browser-launch URLs.
+- Phone-scan PDF passed independent pypdf image inspection and PyMuPDF
+  rendering: two valid pages with document image contents.
 
-42 greeting and existing-text browser checks passed. These cover PC-name
-parameters from the launcher, saved display-name overrides, direct HTML
-fallback, live morning/afternoon/evening changes using the local clock,
-original-font preview and export, exact point sizes, mixed-style boundaries,
-character spacing, horizontal scaling, no-op edits, and undo/redo.
-
-21 existing-text export checks passed for standard, embedded TrueType,
-and Identity-H CID fonts. The original PDF font, point size, and baseline
-were retained. Text colours matched within one display level per channel.
-Neighbouring text remained unchanged and replacement text stayed selectable.
-
-Total: 174 checks passed. No application JavaScript errors or unexpected
-HTTP/HTTPS requests were observed.
-
-Font subsets may lack new characters; those replacements use a compatible
-font. Direct HTML opening cannot inspect Windows environment variables;
-Start-Folio.cmd supplies the PC name locally, with a saved-name fallback.
+No application JavaScript errors or unexpected external HTTP/HTTPS requests
+were observed. The desktop CSP permits only 127.0.0.1:47321 for the optional
+scanner; internet, other localhost ports and other LAN targets stay blocked.
+The helper uses only Python's standard library and writes no scan files.
+Phone uploads were simulated through file inputs. Python 3.8+ is needed
+only for receiving new phone scans. PDF tools and PC image imports need
+neither Python nor Wi-Fi. See README.md for setup and privacy details.
 
 HTML SHA-256:
-5a85a55fcb703a29dd9b199ad722e3ba6bf564c082f58a9eb785115a8a03dbc6
+b62991d5ff0caad404609b0d37613eecc1bbd3d3dc6b295971fafbaf57ae7623

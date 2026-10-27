@@ -9,11 +9,13 @@ Windows adaptation:
 - Separate text hit targets for mixed font styles, plus no-op edit handling.
 - Windows text, fonts, signature-font choices, and keyboard hints.
 - Ctrl+Y redo in the editor.
-- Replaced phone pairing/server/polling with local scan/photo imports.
-- Removed the embedded phone helper and QR generator.
-- Removed the localhost exception from Content Security Policy.
+- Restored QR phone pairing and automatic page arrival over private Wi-Fi.
+- Windows scanner launcher and a Python standard-library helper.
+- In-memory photos, authenticated loopback API, and separate phone links.
+- Local image imports, scan cleanup, and bidirectional page removal.
+- Loopback-only helper exception in Content Security Policy; no cloud.
 - Local privacy dialog with a control to forget remembered signatures.
-- Portable Edge/Chrome launcher; no installation or network permissions.
+- Portable Edge/Chrome launcher; optional phone scans use private Wi-Fi.
 - Corrected download feedback to respect the browser's actual save behavior.
 - Fixed missing CSV indentation defaults that produced invalid text coordinates.
 
@@ -26,6 +28,8 @@ pdf-lib — MIT — https://github.com/Hopding/pdf-lib
 PDF.js — Apache-2.0 — https://github.com/mozilla/pdf.js
 fflate — MIT — https://github.com/101arrowz/fflate
 SortableJS — MIT — https://github.com/SortableJS/Sortable
+QR Code Generator for JavaScript — Kazuhiko Arase — MIT —
+  https://github.com/kazuhikoarase/qrcode-generator
 Carlito / Caladea and bundled compatible font assets — SIL Open Font License.
 DrawingML shape outlines — ECMA-376 definitions distributed with Apache POI
   (Apache-2.0): https://github.com/apache/poi
@@ -35,4 +39,5 @@ The links are attribution text. Opening or using Folio does not contact them.
 REBUILD
 Obtain the upstream repository at the commit above. With Python 3 installed:
   python source\build_windows.py C:\path\to\folio C:\path\to\output
-No Python or build tools are needed for normal use of Folio-Windows.html.
+The PDF tools need no Python or build tools. The optional phone scanner
+needs Python 3.8+ and no extra packages.

@@ -2,7 +2,7 @@
 
 Offline PDF tools for Windows, maintained by [Vraj Patel](https://github.com/bl4ck0uc4st).
 
-Merge, split, edit, sign, compress, and convert documents on your own computer. The application is a self-contained HTML file with its PDF libraries and fonts included. It runs in Microsoft Edge or Google Chrome without an installer, account, or server.
+Merge, split, edit, sign, compress, and convert documents on your own computer. The application is a self-contained HTML file with its PDF libraries and fonts included. It runs in Microsoft Edge or Google Chrome without an installer or account. Phone scanning uses an optional local helper on the PC.
 
 ## Download and open
 
@@ -13,9 +13,28 @@ Merge, split, edit, sign, compress, and convert documents on your own computer. 
 
 The launcher selects an installed Edge or Chrome browser. It does not install software or request administrator access. You can also use the HTML file by itself.
 
+## Scan from your phone
+
+**Phone camera → pages appear automatically on your PC → save a local PDF.**
+
+1. Install **Python 3.8 or newer** on the PC if needed. The helper uses only Python's standard library; no extra packages are required.
+2. Connect the phone and PC to the **same trusted private Wi-Fi/network**. The PC can use Ethernet on the same network.
+3. Open **Start-Phone-Scan.cmd** from the extracted ZIP. Keep its console window open. It starts the local scanner and opens Scan to PDF in Edge or Chrome.
+4. Scan the QR code with the phone camera and open the link. Choose **Take photo** for each page, or **Choose from Photos**.
+5. The pages appear in Folio on the PC as they arrive. Tap **Send to PC** on the phone when finished. On the PC, review, crop, rotate, reorder, or clean up the pages, then choose **Create PDF**.
+6. Choose **Stop phone scanning**, or close the scanner console window, when finished.
+
+If Windows Firewall asks, allow Python on your **Private** network. If Edge or Chrome asks for local-network access, allow it for this local app. The launcher does not change firewall rules or browser security settings.
+
+Photos travel directly from phone to PC over local HTTP. Use a trusted private network. The helper saves no photos to disk: they stay in memory until **New scan**, shutdown, or its 30-minute inactivity timeout. The browser keeps received pages until cleared or closed. No internet connection, cloud service, or account is needed.
+
+The PDF tools and existing-image imports still work without Python or Wi-Fi. For a standalone HTML copy, expand **Using just the HTML file?** in Scan to PDF for the helper download and PowerShell command.
+
+If the phone cannot open the link, check that both devices use the same network and avoid isolated guest Wi-Fi. For a VPN or multiple adapters, run `python folio-scan-helper.py --address 192.168.1.20`, replacing the example with your PC's own private IPv4 address. If the scanner is already running, use its existing browser tab or close its console window before restarting.
+
 ## Screenshots
 
-Click an image to open it at full size. These are captures of the current app in Chromium on Linux, using sample documents. `DESKTOP-FOLIO` is an example PC name; your greeting follows your own PC name and local time.
+Click an image to open it at full size. These are browser captures in Chromium on Linux, using sample documents; the phone view uses mobile emulation. QR codes shown are from ended test sessions: generate a new code on your PC. `DESKTOP-FOLIO` is an example PC name; your greeting follows your own PC name and local time.
 
 | Home - light mode | Home - dark mode |
 | --- | --- |
@@ -27,9 +46,16 @@ Click an image to open it at full size. These are captures of the current app in
 
 The editing example changes **Ready for local review** to **Ready for final review**, preserving the original font, 16.25-point size and colour.
 
-| Merge PDFs | Import scans from this PC |
+| Merge PDFs | Phone scans arriving on the PC |
 | --- | --- |
-| [![Three sample PDF documents ready to combine in the merge tool](docs/screenshots/merge-pdf.png)](docs/screenshots/merge-pdf.png) | [![Two local document images loaded in Scan to PDF with cleanup and page-size controls](docs/screenshots/scan-to-pdf.png)](docs/screenshots/scan-to-pdf.png) |
+| [![Three sample PDF documents ready to combine in the merge tool](docs/screenshots/merge-pdf.png)](docs/screenshots/merge-pdf.png) | [![QR pairing and two phone scans received automatically on the PC](docs/screenshots/scan-to-pdf.png)](docs/screenshots/scan-to-pdf.png) |
+
+<details>
+<summary>Phone scanner view</summary>
+
+[<img src="docs/screenshots/phone-scanner.png" width="390" alt="Phone scanner with Take photo, received pages and Send to PC">](docs/screenshots/phone-scanner.png)
+
+</details>
 
 ## Personal greeting
 
@@ -50,15 +76,16 @@ Clicking a line and leaving it unchanged does not replace it or add an undo step
 | Organize | Merge PDFs and images, split or extract pages, delete pages, reorder, rotate, crop |
 | Edit and sign | Edit text, add notes, highlight, draw, add shapes or pictures, white-out, redact, sign, add page numbers |
 | Optimize | Compress PDF |
-| Convert to PDF | Images, local scan/photo cleanup, Word, PowerPoint, Excel, CSV/TSV |
+| Convert to PDF | Images, phone scanning over private Wi-Fi, local scan/photo cleanup, Word, PowerPoint, Excel, CSV/TSV |
 | Convert from PDF | JPG/PNG, Word, PowerPoint, Excel |
 
 ## Privacy and local storage
 
-- All document processing happens in your browser on your computer.
-- The page's Content Security Policy blocks internet, local-network, and localhost connections. Only in-memory `blob:` and `data:` resources are allowed for connection requests.
-- All tools work with Wi-Fi turned off. There is no phone-scanning helper or pairing server.
-- Opened documents are held in memory. Close all Folio windows when finished.
+- PDF processing happens in your browser on your computer. The phone resizes photos locally before sending them directly to your PC.
+- The desktop page blocks internet and other LAN connections. Its only HTTP exception is `http://127.0.0.1:47321`, the optional scanner helper on this PC. In-memory `blob:` and `data:` resources are also allowed.
+- PDF tools and PC image imports work without Wi-Fi. Receiving new phone scans needs a local network, but no internet connection.
+- The desktop API requires a pairing token and a loopback connection. The phone uses a separate temporary secret link; it cannot open the desktop API or browse PC files.
+- Opened documents and received scans are held in memory. Stop the scanner and close Folio when finished.
 - Tool preferences stay in your browser. Signatures are remembered only when you select **Remember on this PC**. The privacy stamp includes a control to forget saved signatures.
 - Save the app and exported files outside OneDrive, Dropbox, network shares, and other synchronized folders if you want them only on this computer.
 
@@ -77,10 +104,6 @@ The app uses your browser's download controls. Enable the browser's option to as
 | Ctrl+D | Duplicate the selected annotation |
 | Delete | Remove a selected annotation or page where supported |
 
-## Scans
-
-Save scans or document photos to your PC as JPG/PNG files. Open **Scan to PDF**, add the images, adjust corners, choose a cleanup style, and create the PDF. Pages can be reordered and rotated locally.
-
 ## Limitations
 
 - Office conversion reconstructs layouts. Complex documents can differ from Microsoft Office's own PDF export.
@@ -92,9 +115,11 @@ Save scans or document photos to your PC as JPG/PNG files. Open **Scan to PDF**,
 
 ## Validation
 
-Testing covers all 18 tool screens, document workflows, Windows keyboard shortcuts, signature storage controls, offline reload/export, and blocked network connections. Additional greeting and text-editing tests check PC-name personalization, live local-time changes, original-font reuse for standard, embedded, and CID fonts, exact sizes and baselines, style boundaries, and undo/redo. Exported files are checked with independent PDF and Office readers. See [CHECKS.txt](CHECKS.txt) for the current results.
+Current checks cover all 18 tool screens, PC-name greetings, existing-text font matching, and phone-scanning workflows. Exported text PDFs and phone-scan PDFs are checked with independent readers. See [CHECKS.txt](CHECKS.txt) for results.
 
-Tests ran in Chromium 153 on Linux with a Windows browser user agent. Windows itself and the Windows launcher were not available for execution. See [CHECKS.txt](CHECKS.txt) for details.
+Phone-scanning tests use two browser contexts and the actual Python helper to check uploads, automatic arrival, capture order, removal from both screens, reloads, new scans, stale uploads, offline PDF export, shutdown, and the loopback-only network exception.
+
+Tests ran in Chromium 153 on Linux. Native Windows, firewall prompts, and physical iPhone/Android camera capture were not available for testing. The Windows launchers were reviewed statically. See [CHECKS.txt](CHECKS.txt) for current results.
 
 ## Source and rebuilding
 
@@ -106,11 +131,11 @@ To rebuild the Windows adaptation, obtain the upstream repository at that commit
 python source\build_windows.py C:\path\to\folio C:\path\to\output
 ```
 
-Python and the upstream source are only needed for rebuilding. Normal use requires just the HTML file and a browser.
+The PDF tools require only the HTML file and a browser. Python is needed for the optional phone scanner and for rebuilding. The upstream source is needed only for rebuilding.
 
 See [CREDITS.txt](CREDITS.txt) for upstream and bundled-project attribution.
 
-### Run the greeting and text-matching tests
+### Run development tests
 
 These tools are needed only for development:
 
@@ -119,6 +144,11 @@ npm install
 npx playwright install chromium
 python -m pip install -r tests/requirements.txt
 python tests/make_matching_fixtures.py
+python tests/make_phone_fixtures.py
+python tests/test_phone_helper.py
 npm test
 python tests/verify_matching.py
+python tests/verify_phone_scan.py
 ```
+
+Build the portable ZIP with `python source/package_windows.py` after rebuilding the app and updating its instructions.

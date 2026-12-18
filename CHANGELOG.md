@@ -6,6 +6,9 @@
 
 This build is on `testing-v1.4.2` only. Existing installations on the stable update feed will not be prompted to install it. Scan the ZIP and extracted folder with Microsoft Defender. If Windows reports a threat, stop and leave it blocked.
 
+- **Updater fix:** PowerShell is no longer required. Open **Update-Folio.html** in Edge or Chrome, or use **Updates → Check for updates** in Folio. If the previous launcher showed “running scripts is disabled,” extract this entire ZIP into a **new folder**. Leave Windows settings unchanged.
+- The Folio logo opens the project on GitHub. **Made by Vraj Patel** links to the creator’s profile. **Download again** opens the complete ZIP page.
+- The browser updater asks for your Folio folder only after you choose **Update now**. It verifies the page and backs up the prior version before replacing it.
 - One complete ZIP includes the offline app, PC name launcher, updater and QR phone scanner. Phone scanning needs Python 3.8 or newer on the PC.
 - Existing updaters still download only the page package and never install scripts. Upgrading only the HTML does not add missing helpers.
 - The ZIP now shows the release date in Windows Explorer.

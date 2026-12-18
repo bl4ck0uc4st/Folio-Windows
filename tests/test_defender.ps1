@@ -21,7 +21,7 @@ function Scan-Item([string]$Path) {
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $dist = Join-Path (Split-Path -Parent $PSScriptRoot) 'dist'
 $page = @('Folio-Windows.html','READ-ME-FIRST.txt','CREDITS.txt','NOTICES.txt')
-$all = $page + @('Start-Folio.cmd','Update-Folio.cmd','Start-Phone-Scan.cmd','folio-scan-helper.py','source/updater.ps1')
+$all = $page + @('Start-Folio.cmd','Update-Folio.cmd','Start-Phone-Scan.cmd','folio-scan-helper.py','Update-Folio.html')
 $archives = [ordered]@{ 'Folio-Windows-Complete.zip' = $all; 'Folio-Windows.zip' = $page }
 $work = Join-Path ([IO.Path]::GetTempPath()) ('Folio-scan-' + [guid]::NewGuid())
 [void][IO.Directory]::CreateDirectory($work)

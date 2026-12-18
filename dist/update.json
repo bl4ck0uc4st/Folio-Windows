@@ -2,7 +2,9 @@
   "schema": 2,
   "name": "folio-windows",
   "version": "1.4.2",
-  "summary": "The complete download includes phone scanning and the Windows launcher. This update refreshes only the PDF page.",
-  "bytes": 1481752,
-  "sha256": "22f7b9a268689032b8765dd00ac463e86aac3c8acc8c1791938ea867eed9d3e3"
+  "summary": "New GitHub and download links. Get the complete ZIP for the new browser updater that needs no PowerShell.",
+  "bytes": 1482421,
+  "sha256": "de68cb719e9846d009a9c0d3ff396d2246c94fb4ee0aa4191a04a3dbd096e420",
+  "pageBytes": 3651440,
+  "pageSha256": "5b0f6b5cf59461c5c034e0898b4989f735fe711ee348cc2589f4a697316135be"
 }

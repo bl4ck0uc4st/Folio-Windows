@@ -4,6 +4,9 @@
   --ui: "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
   --display: Georgia, "Palatino Linotype", ui-serif, serif;
 }
+a.brand { color: var(--text); text-decoration: none; border-radius: 6px; }
+a.brand:hover .brand-name, a.brand:focus-visible .brand-name { color: var(--ink); }
+a.brand:hover .brand-mark { filter: brightness(1.16); }
 .brand-name { display: flex; align-items: center; gap: 8px; }
 .windows-edition {
   padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px;
@@ -19,8 +22,11 @@
 .greeting-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .greeting-title h1 { overflow-wrap: anywhere; }
 .greeting-label { display: block; margin: 16px 0 6px; font-weight: 600; }
-.folio-version { margin: 28px auto 0; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 13px; }
-.folio-version .btn.quiet { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.folio-version { margin: 28px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px; color: var(--muted); font-size: 13px; }
+.folio-build { display: inline-flex; align-items: center; gap: 1px; }
+.folio-version a, .folio-update-info a, .folio-version .btn.quiet { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.folio-version a:hover, .folio-update-info a:hover { text-decoration-thickness: 2px; }
+.folio-link::after { content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; background: linear-gradient(135deg, transparent 44%, currentColor 45%, currentColor 56%, transparent 57%); }
 .folio-version + .home-foot { margin-top: 6px; }
 .folio-update-info { line-height: 1.55; }
 .folio-update-info strong { color: var(--text); }

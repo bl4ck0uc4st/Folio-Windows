@@ -12,21 +12,22 @@ Merge, split, edit, sign, compress, and convert documents on your own computer. 
 
 Scan the ZIP and the extracted folder with Microsoft Defender before opening any files. If Windows blocks either, stop and check Protection history. The SHA-256 below identifies this build; it is not an antivirus verdict.
 
-`71fcbf2dcc7aadc615e8b3895a112a680d594670e80e8a668f6ff36868ea2ab4`
+`f5abb17a4d7e53a946193b9efaaa990c6a1972d5d4514891f9ba72ba5eb052e0`
 
 The nine files include the PDF app, Windows launcher, updater and phone scanner. This test branch does not change the automatic update offered to existing installations. The following instructions describe normal use after review.
 
-1. Choose **Extract All** into a new folder. Keep the `source` subfolder.
+1. Choose **Extract All** into a new folder. Keep all nine files together. Use a new folder if you previously downloaded the PowerShell test build.
 2. Open **Folio-Windows.html** in Edge or Chrome for offline PDF tools, or use **Start-Folio.cmd** for the PC name greeting and update prompts.
 3. For [phone scanning](#scan-from-your-phone), use **Start-Phone-Scan.cmd**. Only this feature needs Python 3.8 or newer on the PC.
 
 ## Optional updates
 
-The launcher and updater use Windows PowerShell 5.1 under the existing Windows security policy. If scripts are blocked, keep that policy in place. Do not reuse the retired 1.4.0 updater. Use a reviewed complete ZIP in a fresh folder to add or refresh Windows tools.
+**No PowerShell or Python is needed to update.** Open **Update-Folio.html** in Edge or Chrome, use its **Update-Folio.cmd** shortcut, or choose **Updates → Check for updates** in the app. Older copies need this complete ZIP once to replace their Windows launcher and updater.
 
-- **Start-Folio.cmd** checks GitHub on launch. Choose **Update now** or **Later**. If GitHub is unreachable, the app opens offline. To skip startup checks, open the HTML directly or put an empty **Folio-Offline.txt** beside the launcher.
-- **Update-Folio.cmd** checks manually. On approval, it checks the size and SHA-256 against GitHub's update information, backs up the previous page in a `Folio-backup-…` folder and replaces only **Folio-Windows.html**. Save work in old tabs before switching. Page updates cannot install Windows scripts.
-- **Your PDF work stays offline.** The updater requests version information and approved app downloads. GitHub receives normal connection details such as your IP address. Folio does not send documents, scans, signatures, file names, PC name or account name to GitHub.
+- **Start-Folio.cmd** uses Edge or Chrome for the PC name and optional update prompt. If GitHub is unreachable, the launcher continues offline. To skip startup checks, open the PDF page directly or place an empty **Folio-Offline.txt** beside the launcher.
+- **Update now** asks you to select the extracted Folio folder. Save your work first. Folio checks the download size, SHA-256, version and offline policy. It saves and verifies a backup in `Folio-backup-…`, then replaces only **Folio-Windows.html**. The folder picker may request permission to make changes. Choose **Later** to skip the download.
+- **Your PDFs stay on this PC.** The separate updater reads public version information and, only after approval, the new HTML page. GitHub receives normal connection details such as your IP address. The updater sends no documents, scans, signatures, file names or PC name.
+- **Project links** open in a new tab. The Folio logo opens the repository, **Vraj Patel** opens the GitHub profile, and **Download again** opens the complete ZIP on GitHub.
 
 ## New in 1.3.1
 
@@ -155,7 +156,7 @@ Checks cover all 22 screens, password protection and removal, XFA preview, water
 
 Phone-scanning tests use two browser contexts and the actual Python helper to check uploads, automatic arrival, capture order, removal from both screens, reloads, new scans, stale uploads, offline PDF export, shutdown, and the loopback-only network exception.
 
-Tests ran in Chromium 158 and PowerShell 7 on Linux. Updater tests used local release files and simulated network responses and button clicks. Native Windows dialogs, batch launchers, live update delivery, firewall prompts and physical iPhone/Android camera capture still need testing on their target devices.
+Browser tests use Chromium on Linux. Updater tests use simulated GitHub responses and temporary local folders. Windows folder prompts, batch launchers, live update delivery, firewall prompts and physical phone camera capture still need testing on their target devices.
 
 ## Source and rebuilding
 
@@ -194,14 +195,14 @@ The PDF tests include a synthetic XFA file. To also check the five-page visitor 
 
 ### Prepare a release
 
-Set `version`, `releaseDate` (YYYY-MM-DD) and `updateSummary` in `package.json`, sync the lockfile, and rebuild into the repository root. Update the instructions and checks. On Windows with current Defender security intelligence, run:
+Set `version`, `releaseDate` (YYYY-MM-DD), `downloadRef` and `updateSummary` in `package.json`. Match the version and ZIP link in `Update-Folio.html`. Use `main` for stable releases. Sync the lockfile and rebuild into the repository root. Update the instructions and checks. On Windows with current Defender security intelligence, run:
 
 ```powershell
 python source/package_windows.py
-powershell.exe -NoProfile -File tests\test_updater.ps1
+npm run test:updater
 powershell.exe -NoProfile -File tests\test_defender.ps1
 ```
 
-The last check scans both ZIPs, their extracted contents and the HTML page without launching Folio. Stop on a scan error or detection. Review Protection history and resolve the earlier alert before releasing. Test the launchers on Windows in a fresh folder after review.
+The last check is a maintainer-only Windows test and is not distributed. It scans both ZIPs, their extracted contents and the HTML page without launching Folio. Stop on a scan error or detection. Review Protection history and resolve the earlier alert before releasing. Test the launchers on Windows in a fresh folder after review.
 
 For a reviewed release, publish `dist/Folio-Windows-Complete.zip` as the one user download. Include `dist/Folio-Windows.zip` and `dist/update.json` alongside the matching source for existing updater clients. The smaller archive contains only the app page and three notices. Never use the complete ZIP as an update payload.

@@ -15,6 +15,10 @@ if not re.fullmatch(r'[ -~]{1,145}', pkg['updateSummary']):
     raise ValueError('Keep the updater summary to 145 printable ASCII characters')
 if f'<meta name="folio-version" content="{version}">'.encode() not in (root / 'Folio-Windows.html').read_bytes()[:8192]:
     raise ValueError('Rebuild the HTML with the current release version')
+updater = (root / 'Update-Folio.html').read_text(encoding='utf-8')
+link = f'/blob/{pkg.get("downloadRef", "main")}/dist/Folio-Windows-Complete.zip'
+if f'const BUNDLED_VERSION = "{version}";' not in updater or link not in updater:
+    raise ValueError('Set the matching version and download link in Update-Folio.html')
 # Only package known files. Never collect user files or backups with globs.
 dist = root / 'dist'
 dist.mkdir(exist_ok=True)
@@ -27,7 +31,7 @@ def package(filename, entries):
     with zipfile.ZipFile(target, 'w') as archive:
         for name, path in entries.items():
             data = (root / path).read_bytes()
-            if name.endswith(('.cmd', '.txt', '.py', '.ps1')):
+            if name.endswith(('.cmd', '.txt', '.py')):
                 data = data.replace(b'\r\n', b'\n')
                 if name.endswith(('.cmd', '.txt')):
                     data = data.replace(b'\n', b'\r\n')
@@ -48,16 +52,18 @@ app_files = {
 }
 windows_files = {name: name for name in (
     'Start-Folio.cmd', 'Update-Folio.cmd', 'Start-Phone-Scan.cmd',
-    'folio-scan-helper.py', 'source/updater.ps1',
+    'folio-scan-helper.py', 'Update-Folio.html',
 )}
 complete = package('Folio-Windows-Complete.zip', {**app_files, **windows_files})
 print('Complete SHA-256:', hashlib.sha256(complete.read_bytes()).hexdigest())
 # 1.4.1 clients use this exact URL. Keep scripts out of the update path.
 destination = package('Folio-Windows.zip', app_files)
+page = (root / 'Folio-Windows.html').read_bytes()
 manifest = {
     'schema': 2, 'name': pkg['name'], 'version': version,
     'summary': pkg['updateSummary'], 'bytes': destination.stat().st_size,
     'sha256': hashlib.sha256(destination.read_bytes()).hexdigest(),
+    'pageBytes': len(page), 'pageSha256': hashlib.sha256(page).hexdigest(),
 }
 destination.with_name('update.json').write_bytes((json.dumps(manifest, indent=2) + '\n').encode('ascii'))
 print(f"Update {version}: {manifest['sha256']}")

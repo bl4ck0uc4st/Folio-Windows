@@ -1248,6 +1248,9 @@ kbd {
   --ui: "Segoe UI Variable Text", "Segoe UI", Arial, sans-serif;
   --display: Georgia, "Palatino Linotype", ui-serif, serif;
 }
+a.brand { color: var(--text); text-decoration: none; border-radius: 6px; }
+a.brand:hover .brand-name, a.brand:focus-visible .brand-name { color: var(--ink); }
+a.brand:hover .brand-mark { filter: brightness(1.16); }
 .brand-name { display: flex; align-items: center; gap: 8px; }
 .windows-edition {
   padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px;
@@ -1263,8 +1266,11 @@ kbd {
 .greeting-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .greeting-title h1 { overflow-wrap: anywhere; }
 .greeting-label { display: block; margin: 16px 0 6px; font-weight: 600; }
-.folio-version { margin: 28px auto 0; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 13px; }
-.folio-version .btn.quiet { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.folio-version { margin: 28px auto 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 20px; color: var(--muted); font-size: 13px; }
+.folio-build { display: inline-flex; align-items: center; gap: 1px; }
+.folio-version a, .folio-update-info a, .folio-version .btn.quiet { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.folio-version a:hover, .folio-update-info a:hover { text-decoration-thickness: 2px; }
+.folio-link::after { content: ''; display: inline-block; width: 9px; height: 9px; margin-left: 5px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; background: linear-gradient(135deg, transparent 44%, currentColor 45%, currentColor 56%, transparent 57%); }
 .folio-version + .home-foot { margin-top: 6px; }
 .folio-update-info { line-height: 1.55; }
 .folio-update-info strong { color: var(--text); }
@@ -1342,13 +1348,13 @@ kbd {
 </head>
 <body>
 <aside class="sidebar">
-  <div class="brand">
+  <a class="brand" href="https://github.com/bl4ck0uc4st/Folio-Windows" target="_blank" rel="noopener noreferrer" title="Folio Windows on GitHub" aria-label="Folio Windows on GitHub (opens in a new tab)">
     <svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="currentColor"/><path class="pg" d="M9.5 6h7.6l5.4 5.4V23.4a.6.6 0 0 1-.6.6H9.5a.6.6 0 0 1-.6-.6V6.6a.6.6 0 0 1 .6-.6z"/><path class="pg" d="M17.1 6v4.8a.6.6 0 0 0 .6.6h4.8z" opacity=".55"/><path d="M11.8 15h7.4M11.8 18h7.4M11.8 21h4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     <div class="brand-text">
       <div class="brand-name">Folio <span class="windows-edition">WINDOWS</span></div>
       <div class="brand-sub">PDF tools · fully offline</div>
     </div>
-  </div>
+  </a>
   <div class="mobile-bar">
     <button type="button" class="btn small" id="mobile-home">All tools</button>
     <span id="mobile-title">All tools</span>
@@ -6061,11 +6067,19 @@ function filterTools(q) {
 }
 /* The Windows launcher handles updates. This page has no internet access. */
 const FOLIO_VERSION = '1.4.2';
+const FOLIO_PROFILE = 'https://github.com/bl4ck0uc4st';
+const FOLIO_REPO = FOLIO_PROFILE + '/Folio-Windows';
+const FOLIO_DOWNLOAD = FOLIO_REPO + '/blob/testing-v1.4.2/dist/Folio-Windows-Complete.zip';
+function folioLink(label, href, title) {
+  return h('a', {class:'folio-link', href, target: '_blank', rel: 'noopener noreferrer', title}, label);
+}
 
 function updateInfoRow() {
-  return h('div', {class: 'folio-version'},
-    h('span', null, 'Folio Windows ' + FOLIO_VERSION),
-    button('Updates', null, showUpdateInfo, 'btn quiet small', 'How to update Folio Windows'));
+  return h('footer', {class: 'folio-version'},
+    h('span', null, 'Made by ', folioLink('Vraj Patel', FOLIO_PROFILE, 'Vraj Patel on GitHub')),
+    folioLink('Download again', FOLIO_DOWNLOAD, 'Get the complete ZIP on GitHub'),
+    h('span', {class: 'folio-build'}, 'Folio Windows ' + FOLIO_VERSION,
+      button('Updates', null, showUpdateInfo, 'btn quiet small', 'How to update Folio Windows')));
 }
 
 function showUpdateInfo() {
@@ -6076,9 +6090,12 @@ function showUpdateInfo() {
         'Updates add features and fixes. Folio never uploads your PDFs, scans or signatures. They stay on your PC.'),
       h('p', null, h('strong', null, 'Check for updates. '),
         'Open Start-Folio.cmd to check at launch or Update-Folio.cmd to check now. Open Folio-Windows.html directly to skip checks.'),
-      h('p', null, h('strong', null, 'Missing a launcher? '),
-        'Updates replace only the PDF page. Folio-Windows-Complete.zip includes the Windows launcher, updater and phone scanner in one folder.'),
-      h('p', {class: 'hint'}, 'Only the Windows updater contacts GitHub. GitHub receives normal connection details such as your IP address. The updater never sends your computer name or file names.')),
+      h('p', null, folioLink('Check for updates', 'Update-Folio.html#version=' + FOLIO_VERSION, 'Open the local updater in a new tab'),
+        ' opens the updater included in the complete ZIP. No PowerShell is required.'),
+      h('p', null, h('strong', null, 'Need the full app? '),
+        'Updates replace only the PDF page. Folio-Windows-Complete.zip includes the Windows launcher, updater and phone scanner. ',
+        folioLink('Download Folio again on GitHub', FOLIO_DOWNLOAD, 'Get a complete copy')),
+      h('p', {class: 'hint'}, 'The updater checks GitHub. Your PC name and file names stay on this PC. GitHub links open in a new tab only when clicked.')),
     actions: [{label: 'Done', primary: true, value: true}],
   });
 }

@@ -1,13 +1,15 @@
 {
   "name": "folio-windows",
   "version": "1.4.2",
+  "downloadRef": "testing-v1.4.2",
   "releaseDate": "2026-12-18",
-  "updateSummary": "The complete download includes phone scanning and the Windows launcher. This update refreshes only the PDF page.",
+  "updateSummary": "New GitHub and download links. Get the complete ZIP for the new browser updater that needs no PowerShell.",
   "private": true,
   "description": "Local PDF tools for Windows",
   "scripts": {
     "test": "node tests/test_matching.mjs && node tests/test_phone_scan.mjs && node tests/test_pdf_tools.mjs",
-    "test:phone": "node tests/test_phone_scan.mjs"
+    "test:phone": "node tests/test_phone_scan.mjs",
+    "test:updater": "node --test tests/test_updater.mjs"
   },
   "devDependencies": {
     "@neslinesli93/qpdf-wasm": "0.3.1",

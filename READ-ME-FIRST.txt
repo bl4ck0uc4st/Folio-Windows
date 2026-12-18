@@ -1,37 +1,44 @@
 ﻿FOLIO WINDOWS — PORTABLE, LOCAL PDF TOOLS
 
-FOLIO WINDOWS 1.4.2 - REVIEW BUILD
+FOLIO WINDOWS 1.4.2 - BROWSER UPDATER TEST
 A prior Defender alert named Folio-Windows.html. This build has not been
 cleared by Windows Defender. Do not run blocked files or disable protection.
 
 ONE DOWNLOAD
 Folio-Windows-Complete.zip contains the app, launcher, updater and phone
-scanner. Use Extract All in a new local folder and keep the source folder.
+scanner. Use Extract All in a fresh local folder. Keep all nine files together.
 No separate Folio downloads are needed. The instructions below describe
 normal use after review.
 
 - Start-Folio.cmd      Open Folio, detect the PC name and check for updates.
 - Start-Phone-Scan.cmd Pair a phone by QR code, then receive photos on the PC.
-- Update-Folio.cmd     Check for an update manually.
+- Update-Folio.html    Check for updates in Edge or Chrome.
+- Update-Folio.cmd     Shortcut to the same update page.
 - Folio-Windows.html   Open the PDF tools without checking for updates.
 
 PDF tools work offline in Edge or Chrome. Phone scanning needs Python 3.8+
 on the PC and a shared private network. See SCAN FROM YOUR PHONE below.
 
 UPDATES
-- Checks use Windows PowerShell 5.1 under your existing security policy.
-  If scripts are restricted, leave that policy in place. Automatic checks
-  and PC name detection may be unavailable.
-- To skip startup checks, put an empty Folio-Offline.txt beside the launcher.
-- Save changes in existing tabs first. Update now backs up the previous page
-  and replaces only Folio-Windows.html. Later skips the download.
-- To add or refresh Windows tools, use the complete ZIP in a new folder.
+- No PowerShell or Python is needed for updates. Use Edge or Chrome.
+- If you have the previous test copy, extract this entire ZIP into a new
+  folder. Do not copy over the old launcher or source folder.
+- Opening Folio-Windows.html directly skips checks. For a manual check,
+  choose Updates > Check for updates. Start-Folio.cmd checks at startup.
+  An empty Folio-Offline.txt next to the launcher skips the startup check.
+- Update now asks you to select the extracted Folio folder. Save your work
+  first. The updater verifies the new page and backs up the existing one
+  in Folio-backup-... before replacing only Folio-Windows.html.
+- Later skips the download. If Windows blocks a file, leave it blocked.
+- To refresh the launcher, updater or scanner, get the complete ZIP again.
+- The logo opens the project on GitHub. Made by Vraj Patel links to the
+  creator's profile. Download again opens the complete ZIP page on GitHub.
 
 KEEP FILES ONLY ON THIS COMPUTER
 - All document processing happens in your browser on this computer.
 - The desktop page blocks internet connections. Its only HTTP exception is
   the optional scanner helper on this PC at 127.0.0.1:47321.
-- Only the separate updater contacts GitHub for version information and
+- The separate updater contacts GitHub for version information and
   approved downloads. GitHub receives connection details such as your IP
   address. The updater sends no documents, file names, PC or account names.
 - PDF tools and PC image imports work with Wi-Fi off. Phone scanning needs

@@ -1,18 +1,27 @@
 # Folio Windows update notes
 
+## 1.4.2 - December 18, 2026 (Windows test build)
+
+[Download Folio-Windows-Complete.zip for testing](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/testing-v1.4.2/dist/Folio-Windows-Complete.zip) · [Checks and SHA-256](CHECKS.txt)
+
+This build is on `testing-v1.4.2` only. Existing installations on the stable update feed will not be prompted to install it. Scan the ZIP and extracted folder with Microsoft Defender. If Windows reports a threat, stop and leave it blocked.
+
+- One complete ZIP includes the offline app, PC name launcher, updater and QR phone scanner. Phone scanning needs Python 3.8 or newer on the PC.
+- Existing updaters still download only the page package and never install scripts. Upgrading only the HTML does not add missing helpers.
+- The ZIP now shows the release date in Windows Explorer.
+- A reported Defender detection identified `Folio-Windows.html` inside an earlier ZIP. Packaging does not resolve that alert. A Windows scan and review are pending.
+
 ## 1.4.1 - December 18, 2026
 
-**Open Folio-Windows.html directly.** The standard [Folio-Windows.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Windows.zip) includes the offline app page and three text files. Extract into a new folder. PDF processing stays on the PC.
-
-Microsoft Defender blocked a reported 1.4.0 ZIP download. The report named the archive only. The cause has not been confirmed. Keep blocked downloads quarantined and leave Windows security settings enabled.
+The browser package included the offline app page and three text files. Keep blocked downloads quarantined and leave Windows security settings enabled.
 
 - The app no longer includes a Windows launcher, updater, Python helper or build tools. Phone scanning is available as a separate optional download.
 - The optional updater uses a plain script subject to Windows policy. It accepts the new browser package format only, backs up the previous page and replaces only the HTML file. It never updates itself or installs commands from an app download.
-- The 1.4.0 updater is retired. For manual updates and separate downloads, see the [current instructions](README.md#download-and-open).
+- The 1.4.0 updater is retired. For download guidance, see the [current instructions](README.md#download-and-open).
 
 ## 1.4.0 - December 18, 2026 (superseded)
 
-The original optional update prompt introduced **Update now**, **Later** and backup support. It used a single-file updater that is no longer distributed. Follow the 1.4.1 instructions above.
+The original optional update prompt introduced **Update now**, **Later** and backup support. It used a single-file updater that is no longer distributed. See the current release notes above.
 
 ## 1.3.1 - December 17, 2026
 
@@ -33,8 +42,4 @@ When Folio cannot match the underlying PDF text, it restores a small image of th
 - **PDF Reader** previews supported Adobe XFA forms, including the tested five-page IRCC IMM 5257 E form. XFA viewing is read-only. Use desktop Acrobat Reader for validation, barcodes and submission.
 - **Compress PDF** compares actual file sizes and saves only smaller copies. Page flattening is optional.
 
-### Update on Windows
-
-[Download Folio-Windows.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Windows.zip), choose **Extract All** into a new folder, and open **Start-Folio.cmd**. PDF processing stays on your PC.
-
-[Validation results and test environment](CHECKS.txt)
+[Current Windows instructions](README.md#download-and-open) · [Validation results and test environment](CHECKS.txt)

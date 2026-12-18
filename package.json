@@ -1,7 +1,8 @@
 {
   "name": "folio-windows",
-  "version": "1.4.1",
-  "updateSummary": "The offline download contains the PDF page and documentation only. Windows helpers are separate.",
+  "version": "1.4.2",
+  "releaseDate": "2026-12-18",
+  "updateSummary": "The complete download includes phone scanning and the Windows launcher. This update refreshes only the PDF page.",
   "private": true,
   "description": "Local PDF tools for Windows",
   "scripts": {

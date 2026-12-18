@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "name": "folio-windows",
-  "version": "1.4.1",
-  "summary": "The offline download contains the PDF page and documentation only. Windows helpers are separate.",
-  "bytes": 1481876,
-  "sha256": "ae62e662b6dc2d774b4fb6af4fcec76e4e6475500e621c55c0c1fc7aff6741f7"
+  "version": "1.4.2",
+  "summary": "The complete download includes phone scanning and the Windows launcher. This update refreshes only the PDF page.",
+  "bytes": 1481752,
+  "sha256": "22f7b9a268689032b8765dd00ac463e86aac3c8acc8c1791938ea867eed9d3e3"
 }

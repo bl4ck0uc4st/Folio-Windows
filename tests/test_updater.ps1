@@ -70,6 +70,13 @@ try {
     $bad = $archive.Clone()
     $bad[111] = $bad[111] -bxor 1
     Reject { Install-FolioUpdate $dir '1.2.9' $releaseInfo $bad } 'verification failed' 'Corrupt package rejected'
+    # Even with a matching checksum, an operator mix-up must not install
+    # the Windows launcher, scanner or updater through a page update.
+    $bundle = [IO.File]::ReadAllBytes((Join-Path $repo 'dist/Folio-Windows-Complete.zip'))
+    $mixed = Read-Release $manifest
+    $mixed.bytes = $bundle.Length
+    $mixed.sha256 = Get-Digest $bundle
+    Reject { Install-FolioUpdate $dir '1.2.9' $mixed $bundle } 'Unexpected number of files' 'Complete ZIP rejected as a page update'
     $mismatch = Read-Release $manifest
     $mismatch.version = [version]'9.9.9'
     Reject { Install-FolioUpdate $dir '1.2.9' $mismatch $archive } 'does not match' 'Mismatched embedded version rejected'

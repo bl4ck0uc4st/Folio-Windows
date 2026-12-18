@@ -85,6 +85,7 @@ try {
     await page.getByRole('button', {name: 'Updates', exact: true}).click();
     const info = page.getByRole('dialog');
     check('The updates dialog shows the packaged version', (await info.innerText()).includes(pkg.version));
+    check('One complete package covers all launchers', (await info.innerText()).includes('Folio-Windows-Complete.zip') && !(await info.innerText()).includes('Folio-Updater.zip'));
     check('Update help explains both launcher and strictly offline mode', (await info.innerText()).includes('Update-Folio.cmd')
       && (await info.innerText()).includes('Folio-Windows.html directly') && (await info.innerText()).includes('never uploads your PDFs'));
     await info.getByRole('button', {name: 'Done'}).click();

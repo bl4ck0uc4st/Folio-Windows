@@ -1,7 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 if not exist "%~dp0Folio-Windows.html" (
-  echo Extract the Folio Windows app beside this launcher first.
+  echo Use Extract All on Folio-Windows-Complete.zip. Keep all files together.
   pause
   exit /b 1
 )

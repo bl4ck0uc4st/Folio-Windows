@@ -1,7 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 if not exist "%~dp0folio-scan-helper.py" (
-  echo Extract the complete Folio-Phone-Scan.zip beside Folio-Windows.html.
+  echo Use Extract All on Folio-Windows-Complete.zip to include the phone scanner.
   pause
   exit /b 1
 )

@@ -1,7 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 if not exist "%~dp0source\updater.ps1" (
-  echo Extract the complete optional updater ZIP beside Folio-Windows.html.
+  echo Use Extract All on Folio-Windows-Complete.zip to include the source folder.
   pause
   exit /b 1
 )

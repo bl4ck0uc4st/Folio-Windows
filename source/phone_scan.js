@@ -131,8 +131,8 @@ const PHONE_SCAN_METHODS = {
       kids.push(
         h('h2', { class: 'local-scan-title' }, 'Scan on your phone. See it here.'),
         h('ol', { class: 'scan-steps' },
-          h('li', null, h('strong', null, 'Add the optional scanner'), h('span', null, 'Extract Folio-Phone-Scan.zip from the Folio Windows GitHub page beside Folio-Windows.html. Python 3.8 or later is required on the PC.')),
-          h('li', null, h('strong', null, 'Open Start-Phone-Scan.cmd'), h('span', null, 'Keep the scanner window open. Connect both devices to the same private Wi-Fi.')),
+          h('li', null, h('strong', null, 'Connect both devices'), h('span', null, 'Use the same private Wi-Fi. The scanner needs Python 3.8 or later on your PC.')),
+          h('li', null, h('strong', null, 'Open Start-Phone-Scan.cmd'), h('span', null, 'Find it beside Folio-Windows.html in the complete Folio folder. Keep the scanner window open.')),
           h('li', null, h('strong', null, 'Scan the QR code'), h('span', null, 'Open the link on your phone and take photos. Pages appear here automatically.'))));
     } else {
       const url = st.helper.phoneUrl;

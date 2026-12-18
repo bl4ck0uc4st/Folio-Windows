@@ -1,5 +1,6 @@
-"""Build the browser app and two independent, optional Windows add-ons."""
+"""Build one complete Windows download and the existing page-only update feed."""
 from pathlib import Path
+import datetime
 import hashlib
 import json
 import re
@@ -14,9 +15,11 @@ if not re.fullmatch(r'[ -~]{1,145}', pkg['updateSummary']):
     raise ValueError('Keep the updater summary to 145 printable ASCII characters')
 if f'<meta name="folio-version" content="{version}">'.encode() not in (root / 'Folio-Windows.html').read_bytes()[:8192]:
     raise ValueError('Rebuild the HTML with the current release version')
-# A strict list keeps optional system tools out of the browser package.
+# Only package known files. Never collect user files or backups with globs.
 dist = root / 'dist'
 dist.mkdir(exist_ok=True)
+release_day = datetime.date.fromisoformat(pkg['releaseDate'])
+stamp = (release_day.year, release_day.month, release_day.day, 12, 0, 0)
 
 
 def package(filename, entries):
@@ -24,10 +27,12 @@ def package(filename, entries):
     with zipfile.ZipFile(target, 'w') as archive:
         for name, path in entries.items():
             data = (root / path).read_bytes()
-            if name.endswith(('.cmd', '.txt')):
-                data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+            if name.endswith(('.cmd', '.txt', '.py', '.ps1')):
+                data = data.replace(b'\r\n', b'\n')
+                if name.endswith(('.cmd', '.txt')):
+                    data = data.replace(b'\n', b'\r\n')
             # Fixed timestamps make two builds from identical inputs comparable.
-            archive.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            archive.writestr(zipfile.ZipInfo(name, stamp), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with zipfile.ZipFile(target) as archive:
         if archive.testzip() is not None or archive.namelist() != list(entries):
             raise ValueError('Archive verification failed: ' + filename)
@@ -35,18 +40,20 @@ def package(filename, entries):
     return target
 
 
-destination = package('Folio-Windows.zip', {
+app_files = {
     'Folio-Windows.html': 'Folio-Windows.html',
     'READ-ME-FIRST.txt': 'READ-ME-FIRST.txt',
     'CREDITS.txt': 'CREDITS.txt',
     'NOTICES.txt': 'source/NOTICES.txt',
-})
-package('Folio-Updater.zip', {name: name for name in (
-    'Start-Folio.cmd', 'Update-Folio.cmd', 'source/updater.ps1',
-)})
-package('Folio-Phone-Scan.zip', {name: name for name in (
-    'Start-Phone-Scan.cmd', 'folio-scan-helper.py',
-)})
+}
+windows_files = {name: name for name in (
+    'Start-Folio.cmd', 'Update-Folio.cmd', 'Start-Phone-Scan.cmd',
+    'folio-scan-helper.py', 'source/updater.ps1',
+)}
+complete = package('Folio-Windows-Complete.zip', {**app_files, **windows_files})
+print('Complete SHA-256:', hashlib.sha256(complete.read_bytes()).hexdigest())
+# 1.4.1 clients use this exact URL. Keep scripts out of the update path.
+destination = package('Folio-Windows.zip', app_files)
 manifest = {
     'schema': 2, 'name': pkg['name'], 'version': version,
     'summary': pkg['updateSummary'], 'bytes': destination.stat().st_size,

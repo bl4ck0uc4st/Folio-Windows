@@ -1,4 +1,28 @@
-﻿FOLIO WINDOWS 1.4.1 — VALIDATION
+﻿FOLIO WINDOWS 1.4.2 — WINDOWS TEST BUILD (testing-v1.4.2)
+December 18, 2026
+
+A previous Defender report named Folio-Windows.html inside the ZIP.
+The cause is unresolved. No Windows Defender scan has run here.
+
+- Complete ZIP: 9 entries. Update payload: 4 entries. Exact names,
+  matching page and notices, release dates, CRCs and feed hash verified.
+- 31 updater checks passed in PowerShell 7 on Linux with local packages.
+  The complete ZIP was rejected as an automatic update. Seven previous
+  page versions, including 1.4.1, upgraded with their backups preserved.
+- 16 Python phone helper tests passed. JavaScript syntax checked.
+- Simulated Windows scan control flow only: missing Defender and a
+  reported detection stopped the check. This is not a malware scan.
+- Native Windows, physical camera, live update delivery, browser and PDF
+  runtime tests have not been run for this review build.
+
+SHA-256
+Folio-Windows-Complete.zip
+71fcbf2dcc7aadc615e8b3895a112a680d594670e80e8a668f6ff36868ea2ab4
+Folio-Windows.zip (updater only)
+22f7b9a268689032b8765dd00ac463e86aac3c8acc8c1791938ea867eed9d3e3
+
+PREVIOUS RELEASE CHECKS
+FOLIO WINDOWS 1.4.1 — VALIDATION
 
 Rebuilt and checked on December 18, 2026.
 Browser: Chromium 158 on Linux; phone page used mobile browser emulation.

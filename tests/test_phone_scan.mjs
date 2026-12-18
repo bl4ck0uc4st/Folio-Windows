@@ -130,6 +130,8 @@ try {
   await desktop.getByRole('button', {name: 'Stop phone scanning', exact: true}).click();
   await until(async () => helper.exitCode !== null); await desktop.waitForSelector('.scan-pill.off');
   check('Stop phone scanning shuts down the helper', helper.exitCode === 0);
+  const instructions = await desktop.locator('.scan-steps').innerText();
+  check('Phone setup uses the included launcher without another ZIP', instructions.includes('Start-Phone-Scan.cmd') && instructions.includes('Python') && !instructions.includes('.zip'));
   check('Helper reports received photos cleared from memory', helperLog.includes('cleared from the helper'));
   check('No application JavaScript errors', errors.length === 0);
   check('No unapproved HTTP requests', unexpected.length === 0);

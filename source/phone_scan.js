@@ -21,10 +21,6 @@ function pairToken() {
   }
   return memoryPair;
 }
-const helperCommand = () => `py -3 "$HOME\\Downloads\\folio-scan-helper.py" ${pairToken()} --no-open`;
-function helperSource() {
-  return new TextDecoder().decode(base64ToBytes($('#scan-helper-src').textContent.trim()));
-}
 async function helperFetch(path, opts = {}, timeout = 5000) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeout);
@@ -135,15 +131,9 @@ const PHONE_SCAN_METHODS = {
       kids.push(
         h('h2', { class: 'local-scan-title' }, 'Scan on your phone. See it here.'),
         h('ol', { class: 'scan-steps' },
-          h('li', null, h('strong', null, 'Open Start-Phone-Scan.cmd'), h('span', null, 'Find it beside Folio-Windows.html in the extracted ZIP. It starts the local scanner and opens this screen. Python 3 is required on the PC.')),
-          h('li', null, h('strong', null, 'Use the same Wi-Fi'), h('span', null, 'Connect your phone and PC to the same private network. Keep the scanner window open.')),
-          h('li', null, h('strong', null, 'Scan the QR code'), h('span', null, 'The code appears here when the scanner connects. Take photos on your phone; pages arrive automatically.'))),
-        h('details', { class: 'scan-manual' }, h('summary', null, 'Using just the HTML file?'),
-          h('p', { class: 'scan-fine' }, 'Save the helper to Downloads. Open PowerShell and run this command:'),
-          button('Save scan helper', 'download', () => download(helperSource(), 'folio-scan-helper.py'), 'btn small'),
-          h('div', { class: 'cmd' }, h('code', null, helperCommand()), button('Copy', 'copy', async () => {
-            toast(await copyText(helperCommand()) ? 'Copied. Paste into PowerShell and press Enter.' : 'Select and copy the command.', 'ok');
-          }, 'btn small'))));
+          h('li', null, h('strong', null, 'Add the optional scanner'), h('span', null, 'Extract Folio-Phone-Scan.zip from the Folio Windows GitHub page beside Folio-Windows.html. Python 3.8 or later is required on the PC.')),
+          h('li', null, h('strong', null, 'Open Start-Phone-Scan.cmd'), h('span', null, 'Keep the scanner window open. Connect both devices to the same private Wi-Fi.')),
+          h('li', null, h('strong', null, 'Scan the QR code'), h('span', null, 'Open the link on your phone and take photos. Pages appear here automatically.'))));
     } else {
       const url = st.helper.phoneUrl;
       kids.push(h('div', { class: 'qr', html: qrSvg(url) }),

@@ -1,8 +1,8 @@
 {
-  "schema": 1,
+  "schema": 2,
   "name": "folio-windows",
-  "version": "1.4.0",
-  "summary": "Get new features from the Windows launcher or the standalone updater. Your PDF work stays offline.",
-  "bytes": 1571134,
-  "sha256": "4aca51c13bbd190ea8c61564ec6b79237bbd5f36df0ae9f2af200639fe4385cf"
+  "version": "1.4.1",
+  "summary": "The offline download contains the PDF page and documentation only. Windows helpers are separate.",
+  "bytes": 1481876,
+  "sha256": "ae62e662b6dc2d774b4fb6af4fcec76e4e6475500e621c55c0c1fc7aff6741f7"
 }

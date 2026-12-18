@@ -90,8 +90,9 @@ try {
     await info.getByRole('button', {name: 'Done'}).click();
     await page.locator('#stamp').click();
     check('Privacy details distinguish the optional GitHub check from PDF processing',
-      (await info.innerText()).includes('Start-Folio.cmd checks GitHub') && (await info.innerText()).includes('127.0.0.1:47321'));
+      (await info.innerText()).includes('optional Windows launcher checks GitHub') && (await info.innerText()).includes('127.0.0.1:47321'));
     await info.getByRole('button', {name: 'Done'}).click();
+    check('Offline app includes no downloadable scanner program', await page.locator('#scan-helper-src').count() === 0);
     check('Update and privacy controls never contact the internet', !requests.length);
     await c.close();
   }

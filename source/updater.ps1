@@ -1,12 +1,12 @@
-# Folio Windows portable updater. Built into Update-Folio.cmd; compatible with
-# Windows PowerShell 5.1. The browser, PDF engine and scanner do not call it.
+# Optional launcher. Windows applies the existing policy to this file.
+# A release may supply one browser page and text notices, never system tools.
+param([switch]$Startup)
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 $AppFile = 'Folio-Windows.html'
 $MaxPackageBytes = 32MB
-$RequiredFiles = @('Folio-Windows.html','Start-Folio.cmd','Update-Folio.cmd',
-    'Start-Phone-Scan.cmd','folio-scan-helper.py','READ-ME-FIRST.txt','CREDITS.txt',
-    'CHECKS.txt','package.json','package-lock.json','source/NOTICES.txt')
+$RequiredFiles = @($AppFile, 'READ-ME-FIRST.txt', 'CREDITS.txt', 'NOTICES.txt')
 $PrivacyNote = 'You are still using the offline version. Updates add features and fixes. Your PDFs, scans and signatures stay on your PC. The updater contacts GitHub for version information and app files only.'
 
 function Read-Version([string]$Value) {
@@ -83,7 +83,7 @@ function Get-UpdateBytes([ValidateSet('update.json','Folio-Windows.zip')][string
 function Read-Release([byte[]]$Bytes) {
     if ($Bytes.Length -gt 8192) { throw 'Oversized update info.' }
     $data = [Text.Encoding]::UTF8.GetString($Bytes) | ConvertFrom-Json
-    if ($data -is [array] -or $data.name -cne 'folio-windows' -or $data.schema -ne 1 -or
+    if ($data -is [array] -or $data.name -cne 'folio-windows' -or $data.schema -ne 2 -or
         $data.version -isnot [string] -or $data.sha256 -isnot [string] -or
         $data.sha256 -cnotmatch '\A[0-9a-f]{64}\z' -or
         [string]$data.bytes -cnotmatch '\A[1-9][0-9]{0,7}\z' -or [int]$data.bytes -gt $MaxPackageBytes -or
@@ -103,19 +103,17 @@ function Expand-FolioPackage([byte[]]$Bytes, $Release, [string]$Stage) {
     $seen = @{}
     $total = 0L
     try {
-        if ($zip.Entries.Count -gt 128) { throw 'Unexpected number of files.' }
+        if ($zip.Entries.Count -ne $RequiredFiles.Count) { throw 'Unexpected number of files.' }
         foreach ($entry in $zip.Entries) {
             $name = $entry.FullName
-            # Only root application files and a flat source folder. Never let
-            # an archive specify a drive, alternate stream, link or path.
-            if (($name -cnotin $RequiredFiles -and $name -cnotmatch '\Asource/[a-z][a-z0-9_-]{0,62}\.(js|css|py|ps1|cmd)\z') -or
-                $name -match '/(aux|con|prn|nul|com[0-9]|lpt[0-9])\.' -or $seen.ContainsKey($name) -or
+            if ($name -cnotin $RequiredFiles -or $seen.ContainsKey($name) -or
                 (($entry.ExternalAttributes -shr 16) -band 0xf000) -eq 0xa000) { throw 'Unexpected file in the update.' }
             $seen[$name] = $true
             $total += $entry.Length
             if ($entry.Length -le 0 -or $entry.Length -gt 32MB -or $total -gt 64MB) { throw 'Invalid update size.' }
-            $path = Join-Path $Stage $name
-            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($path))
+            # Never write a path supplied by the archive, even for text files.
+            if ($name -cne $AppFile) { continue }
+            $path = Join-Path $Stage $AppFile
             $inputStream = $entry.Open()
             try {
                 $out = [IO.File]::Open($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
@@ -133,77 +131,46 @@ function Expand-FolioPackage([byte[]]$Bytes, $Release, [string]$Stage) {
     foreach ($name in $RequiredFiles) {
         if (!$seen.ContainsKey($name)) { throw "Missing required file: $name" }
     }
-    $pkg = [IO.File]::ReadAllText((Join-Path $Stage 'package.json')) | ConvertFrom-Json
-    if ($pkg.name -cne 'folio-windows' -or (Read-Version $pkg.version) -ne $Release.version -or
-        (Get-LocalVersion $Stage) -ne $Release.version) { throw 'The app version does not match the update.' }
-    return $seen.Keys
+    if ((Get-LocalVersion $Stage) -ne $Release.version) { throw 'The app version does not match the update.' }
+    $page = [IO.File]::ReadAllText((Join-Path $Stage $AppFile))
+    $policy = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; script-src ''unsafe-inline'' ''wasm-unsafe-eval'' blob:; worker-src blob:; child-src blob:; style-src ''unsafe-inline''; img-src data: blob:; font-src data: blob:; connect-src http://127.0.0.1:47321 blob: data:; media-src ''none''; object-src ''none''; frame-src ''none''; form-action ''none''; base-uri ''none''">'
+    if (!$page.Contains($policy)) { throw 'Unexpected offline page policy.' }
 }
 
 function Set-InstalledFile([string]$New, [string]$Destination, [string]$Old) {
-    if ([IO.File]::Exists($Destination)) { [IO.File]::Replace($New, $Destination, $Old) }
-    else { [IO.File]::Move($New, $Destination) }
+    [IO.File]::Replace($New, $Destination, $Old)
 }
 
 function Install-FolioUpdate([string]$Root, [version]$Current, $Release, [byte[]]$Bytes) {
     if ($Release.version -le $Current -or (Get-LocalVersion $Root) -ne $Current) {
         throw 'The installation changed. Check for updates again.'
     }
-    Assert-PlainPath (Join-Path $Root 'source')
-    # An older HTML-only copy might be in another project's folder.
-    foreach ($name in @('package.json', 'package-lock.json')) {
-        $path = Join-Path $Root $name
-        Assert-PlainPath $path
-        if ([IO.File]::Exists($path)) {
-            # The npm lockfile includes an empty property name, unsupported by
-            # ConvertFrom-Json on Windows PowerShell. Both files start with name.
-            if ([IO.FileInfo]::new($path).Length -gt 1MB -or
-                [IO.File]::ReadAllText($path) -cnotmatch '\A\s*\{\s*"name"\s*:\s*"folio-windows"\s*[,}]') {
-                throw "Move Folio to its own folder before updating. This folder contains a different $name."
-            }
-        }
-    }
     $suffix = [guid]::NewGuid().ToString('N')
     $stage = Join-Path $Root ('.folio-stage-' + $suffix)
     $backup = Join-Path $Root ('Folio-backup-' + $Current + '-' + $suffix.Substring(0,8))
     [void][IO.Directory]::CreateDirectory($stage)
     try {
-        $names = @(Expand-FolioPackage $Bytes $Release $stage)
-        # Preflight before touching any installed files. Replace the app HTML
-        # last, so its version changes only after all companion files are ready.
-        $order = @($names | Where-Object { $_ -ne $AppFile } | Sort-Object) + $AppFile
-        foreach ($name in $order) {
-            $dest = Join-Path $Root $name
-            Assert-PlainPath $dest
-            if ([IO.Directory]::Exists($dest)) { throw "An existing folder blocks the update: $name" }
-        }
+        Expand-FolioPackage $Bytes $Release $stage
+        $dest = Join-Path $Root $AppFile
+        $new = Join-Path $stage $AppFile
+        $old = Join-Path $backup $AppFile
+        if ((Get-LocalVersion $Root) -ne $Current) { throw 'The app changed during the update.' }
         if ([IO.Directory]::Exists($backup)) { throw 'Backup path already exists.' }
-        [void][IO.Directory]::CreateDirectory((Join-Path $backup 'source'))
-        [void][IO.Directory]::CreateDirectory((Join-Path $Root 'source'))
-        $changed = [Collections.Generic.Stack[string]]::new()
+        [void][IO.Directory]::CreateDirectory($backup)
         try {
-            foreach ($name in $order) {
-                $dest = Join-Path $Root $name
-                $new = Join-Path $stage $name
-                Set-InstalledFile $new $dest (Join-Path $backup $name)
-                $changed.Push($name)
-            }
+            Set-InstalledFile $new $dest $old
+            if ((Get-LocalVersion $Root) -ne $Release.version) { throw 'Unexpected installed version.' }
         } catch {
-            $failed = $false
-            while ($changed.Count) {
-                $name = $changed.Pop()
-                $dest = Join-Path $Root $name
-                $old = Join-Path $backup $name
+            if ([IO.File]::Exists($old)) {
                 try {
-                    if ([IO.File]::Exists($old)) { [IO.File]::Copy($old, $dest, $true) }
-                    else { [IO.File]::Delete($dest) }
-                } catch { $failed = $true }
+                    Assert-PlainPath $dest
+                    [IO.File]::Copy($old, $dest, $true)
+                } catch { throw "Restore the previous page from $backup" }
             }
-            if ($failed) { throw "Could not restore every file. Restore the previous files from $backup" }
             throw 'The update was rolled back. Close any open Folio windows and try again.'
         }
         return [IO.Path]::GetFileName($backup)
     } finally {
-        # Only remove this operation's newly created staging directory.
         try { [IO.Directory]::Delete($stage, $true) } catch { }
     }
 }
@@ -308,9 +275,28 @@ function Invoke-FolioUpdater([string]$Root, [bool]$Startup) {
     }
 }
 
-# A manual check opens the app only after installing. The normal launcher
-# continues to Folio regardless of network availability or user choice.
+# Open only the installed HTML page, never a script or executable from an update.
+function Open-FolioPage([string]$Root) {
+    $page = Join-Path $Root $AppFile
+    Assert-PlainPath $page
+    if (![IO.File]::Exists($page)) { throw 'Folio-Windows.html not found.' }
+    $url = ([uri]$page).AbsoluteUri + '?pc=' + [uri]::EscapeDataString([string]$env:COMPUTERNAME)
+    foreach ($dir in @([Environment]::GetFolderPath('ProgramFilesX86'), $env:ProgramFiles, $env:LOCALAPPDATA)) {
+        if (!$dir) { continue }
+        foreach ($relative in @('Microsoft\Edge\Application\msedge.exe', 'Google\Chrome\Application\chrome.exe')) {
+            $browser = Join-Path $dir $relative
+            if ([IO.File]::Exists($browser)) {
+                Start-Process -FilePath $browser -ArgumentList $url
+                return
+            }
+        }
+    }
+    Start-Process -FilePath $page
+}
+
 if ($MyInvocation.InvocationName -ne '.') {
-    $folder = [IO.Path]::GetDirectoryName($env:FOLIO_UPDATER)
-    exit (Invoke-FolioUpdater $folder ($env:FOLIO_STARTUP -eq '1'))
+    $folder = Split-Path $PSScriptRoot -Parent
+    $result = Invoke-FolioUpdater $folder $Startup.IsPresent
+    if ($Startup -or $result -eq 10) { Open-FolioPage $folder }
+    exit 0
 }

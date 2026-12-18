@@ -1,7 +1,7 @@
 @echo off
 setlocal DisableDelayedExpansion
 if not exist "%~dp0folio-scan-helper.py" (
-  echo Extract the entire Folio ZIP before starting phone scanning.
+  echo Extract the complete Folio-Phone-Scan.zip beside Folio-Windows.html.
   pause
   exit /b 1
 )
@@ -23,6 +23,6 @@ if not errorlevel 1 (
 )
 echo Phone scanning needs Python 3.8 or newer on this PC.
 echo Install Python from python.org, then open this launcher again.
-echo The other PDF tools work without Python: open Start-Folio.cmd.
+echo The other PDF tools work without Python: open Folio-Windows.html.
 :finished
 pause

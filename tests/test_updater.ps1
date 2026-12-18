@@ -2,9 +2,7 @@
 # Uses the real bundled updater and zip, simulated downloads and button clicks.
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-$cmd = [IO.File]::ReadAllText((Join-Path $repo 'Update-Folio.cmd'))
-$body = ($cmd -split '(?m)^# Folio updater code\r?$',2)[1]
-. ([scriptblock]::Create($body))
+. (Join-Path $repo 'source/updater.ps1')
 $manifest = [IO.File]::ReadAllBytes((Join-Path $repo 'dist/update.json'))
 $archive = [IO.File]::ReadAllBytes((Join-Path $repo 'dist/Folio-Windows.zip'))
 $releaseInfo = Read-Release $manifest
@@ -28,7 +26,7 @@ function New-Install($Name) {
     [void][IO.Directory]::CreateDirectory($dir)
     [IO.File]::WriteAllText((Join-Path $dir 'Folio-Windows.html'), $oldHtml)
     [IO.File]::WriteAllText((Join-Path $dir 'Start-Folio.cmd'), 'original launcher')
-    [IO.File]::WriteAllText((Join-Path $dir 'Update-Folio.cmd'), $cmd)
+    [IO.File]::WriteAllText((Join-Path $dir 'Update-Folio.cmd'), 'existing updater')
     [IO.File]::WriteAllText((Join-Path $dir 'Notes.pdf'), 'local private data')
     return $dir
 }
@@ -75,12 +73,14 @@ try {
     $mismatch = Read-Release $manifest
     $mismatch.version = [version]'9.9.9'
     Reject { Install-FolioUpdate $dir '1.2.9' $mismatch $archive } 'does not match' 'Mismatched embedded version rejected'
-    foreach ($name in @('../Notes.pdf', 'source/../../Start-Folio.cmd', 'source/AUX.js', 'other.exe', 'Start-Folio.cmd')) {
+    foreach ($name in @('../Notes.pdf', 'source/../../Start-Folio.cmd', 'source/updater.ps1', 'other.exe', 'Start-Folio.cmd', 'CREDITS.txt', 'Update-Folio.cmd')) {
         $stream = [IO.MemoryStream]::new()
         $z = [IO.Compression.ZipArchive]::new($stream, [IO.Compression.ZipArchiveMode]::Create, $true)
-        $entry = $z.CreateEntry($name).Open()
-        $entry.WriteByte(1)
-        $entry.Dispose()
+        foreach ($member in @('CREDITS.txt', 'NOTICES.txt', 'READ-ME-FIRST.txt', $name)) {
+            $entry = $z.CreateEntry($member).Open()
+            $entry.WriteByte(1)
+            $entry.Dispose()
+        }
         $z.Dispose()
         $candidate = $stream.ToArray()
         $stream.Dispose()
@@ -90,15 +90,13 @@ try {
         Reject { Install-FolioUpdate $dir '1.2.9' $fake $candidate } 'Unexpected file|Missing required' "Unsafe or incomplete archive: $name"
     }
     Check ([IO.File]::ReadAllText((Join-Path $dir 'Notes.pdf')) -eq 'local private data') 'Rejected packages did not affect documents'
-    $shared = New-Install 'shared'
-    [IO.File]::WriteAllText((Join-Path $shared 'package.json'), '{"name":"another-project"}')
-    Reject { Install-FolioUpdate $shared '1.2.9' $releaseInfo $archive } 'own folder' 'Unrelated project files are not overwritten'
+    [IO.File]::WriteAllText((Join-Path $dir 'package.json'), '{"name":"another-project"}')
     $restore = New-Install 'rollback'
     & {
         $writer = (Get-Item Function:Set-InstalledFile).ScriptBlock
         function Set-InstalledFile($New, $Destination, $Old) {
-            if ($Destination.EndsWith('Folio-Windows.html')) { throw 'Simulated final file lock' }
             & $writer $New $Destination $Old
+            throw 'Simulated interruption after replacement'
         }
         Reject { Install-FolioUpdate $restore '1.2.9' $releaseInfo $archive } 'rolled back' 'Interrupted install reports rollback'
     }
@@ -108,14 +106,16 @@ try {
     $script:accept = $true
     $script:requests = @()
     $script:messages = @()
-    # Existing 1.3+ installations include an npm lockfile with an empty key.
-    [IO.File]::Copy((Join-Path $repo 'package-lock.json'), (Join-Path $dir 'package-lock.json'))
     $code = Invoke-FolioUpdater $dir $false
     Check ($code -eq 10 -and !$messages.Count -and ($requests -join ',') -eq 'update.json,Folio-Windows.zip') 'One approval installs and requests relaunch without another click'
     Check ((Get-LocalVersion $dir) -eq $releaseInfo.version) 'Installed version matches the package'
     $backup = Get-ChildItem -LiteralPath $dir -Directory -Filter 'Folio-backup-*'
     Check ((Get-LocalVersion $backup.FullName) -eq [version]'1.2.9') 'Backup contains previous app'
     Check ([IO.File]::ReadAllText((Join-Path $dir 'Notes.pdf')) -eq 'local private data') 'Unrelated PDF preserved'
+    Check (([IO.File]::ReadAllText((Join-Path $dir 'Update-Folio.cmd')) -eq 'existing updater') -and
+        ([IO.File]::ReadAllText((Join-Path $dir 'Start-Folio.cmd')) -eq 'original launcher') -and
+        ([IO.File]::ReadAllText((Join-Path $dir 'package.json')) -eq '{"name":"another-project"}') -and
+        (Get-ChildItem -LiteralPath $dir -File).Count -eq 5) 'Only the browser page was updated'
     $script:requests = @()
     $code = Invoke-FolioUpdater $dir $true
     Check ($code -eq 0 -and $asks -eq 2 -and ($requests -join ',') -eq 'update.json') 'Current version never downloads or asks again'

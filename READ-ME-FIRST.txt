@@ -3,32 +3,31 @@
 GET STARTED
 1. Right-click the ZIP and select Extract All.
 2. Choose a dedicated local folder, for example C:\LocalTools\Folio.
-3. Open Start-Folio.cmd. It opens the app in Microsoft Edge or Chrome.
-   You can also right-click Folio-Windows.html > Open with > Microsoft Edge.
-   The launcher detects the Windows PC name locally for the home greeting.
-4. Pick a tool, then choose files or drag files into it.
+3. Open Folio-Windows.html in Microsoft Edge or Google Chrome.
+4. Pick a tool and drag in your files.
 5. Click the main action button to save your result.
 
-The PDF tools need no installer, account, Python, Node.js, or server.
-The HTML file contains the application and libraries. Phone scanning uses
-the optional local Python helper described below. The source folder is
-optional and is only for rebuilding the adaptation.
+The PDF tools work offline. This ZIP contains the browser page and three
+text files. No installer, account or Windows launcher is required.
+If Windows blocks a download, leave it quarantined. Never disable antivirus
+protection to open Folio. Do not restore files from the 1.4.0 package.
 
-UPDATES
-You are still using the offline version. Updates add features and fixes.
-Your PDFs, scans and signatures stay on your PC.
+OPTIONAL WINDOWS TOOLS
+https://github.com/bl4ck0uc4st/Folio-Windows
 
-- Start-Folio.cmd checks GitHub for new versions. If one is available,
-  choose Update now to install and open it or Later to continue. If the
-  check fails, Folio opens as usual. No administrator access is required.
-- To check manually, double-click Update-Folio.cmd. If using an older
-  version, copy that one file beside Folio-Windows.html first. Keep Folio
-  in its own writable folder. Updates use Windows PowerShell 5.1.
-- Save any work in open tabs before switching. The updater keeps the old
-  files in a Folio-backup-... folder. Your existing tabs stay open.
-- To skip startup checks, open Folio-Windows.html directly or put an empty
-  file named Folio-Offline.txt beside Start-Folio.cmd. You can still run
-  Update-Folio.cmd manually.
+- For manual updates, extract the latest Folio-Windows.zip in a new folder.
+- To enable update prompts, extract all of Folio-Updater.zip beside the
+  HTML file, preserving its source folder. Open Start-Folio.cmd to check
+  at startup or Update-Folio.cmd for a manual check. Use only the new
+  package, not the older 1.4.0 launcher or updater.
+- If Windows does not permit the PowerShell script, leave the policy alone
+  and use the browser page. To skip automatic checks, open the page directly
+  or put an empty Folio-Offline.txt beside the optional launcher.
+- Save your work in open tabs before switching versions. Update now backs
+  up the previous page to Folio-backup-... and replaces only the HTML.
+  Later skips the download. Add-ons are updated separately.
+- To receive phone scans, extract Folio-Phone-Scan.zip into the app folder
+  and follow SCAN FROM YOUR PHONE below.
 
 KEEP FILES ONLY ON THIS COMPUTER
 - All document processing happens in your browser on this computer.
@@ -90,10 +89,9 @@ compact. Flatten pages also tries an image-only copy. If that copy wins,
 it loses selectable text, links and form fields. Leave it off to keep them.
 
 PERSONAL GREETING
-Start-Folio.cmd passes this Windows PC name to the app locally. The greeting
-uses the PC clock and updates automatically. Choose Personalize to enter your
-own display name; leave it blank to use the detected PC name. A direct HTML
-opening uses the last saved name or a greeting without a name.
+The greeting follows the PC clock. Choose Personalize to enter your name.
+The optional Windows launcher can detect your PC name locally. Opening the
+HTML directly uses your saved name or a greeting without a name.
 
 EDIT EXISTING TEXT
 Choose Edit PDF, then Edit text. Click the box around the colour or style
@@ -119,8 +117,8 @@ Ctrl+D         Duplicate the selected annotation.
 Delete         Remove the selected annotation/page where supported.
 
 SCAN FROM YOUR PHONE
-1. Install Python 3.8 or newer on the PC if needed (python.org).
-   The helper needs no extra packages.
+1. Extract Folio-Phone-Scan.zip beside Folio-Windows.html. Install Python
+   3.8 or newer on the PC if needed. No Python packages are required.
 2. Connect the phone and PC to the same trusted private Wi-Fi/network.
 3. Open Start-Phone-Scan.cmd from this extracted folder. Keep its console
    open. It starts the local helper and opens Scan to PDF in Edge/Chrome.
@@ -148,8 +146,7 @@ Replace the example with your PC's own private IPv4 address. If the helper
 is already running, use its existing tab or close it before restarting.
 
 You can also add scans or photos already saved on the PC. These imports
-need neither Python nor a phone. If you use only the HTML file, expand
-Using just the HTML file? in Scan to PDF for manual helper setup.
+need neither Python nor a phone.
 
 KNOWN LIMITATIONS
 - Office conversion reconstructs the layout; complex documents may differ
@@ -166,4 +163,4 @@ ABOUT
 An adaptation of https://github.com/bl4ck0uc4st/folio
 Upstream commit: 1c4edf9a3542ccf86e14593af7c030b00f7f93ef
 The PDF tools run locally. You do not need to host the application.
-See CREDITS.txt and source/build_windows.py for attribution and changes.
+See CREDITS.txt and NOTICES.txt for attribution.

@@ -1,13 +1,18 @@
 # Folio Windows update notes
 
-## 1.4.0 - December 18, 2026
+## 1.4.1 - December 18, 2026
 
-**Update Folio without downloading and extracting a new ZIP yourself.** Open **Start-Folio.cmd** to see whether an update is available. Choose **Update now** to install and open it or **Later** to keep working. If you’re offline, Folio opens as usual.
+**Open Folio-Windows.html directly.** The standard [Folio-Windows.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Windows.zip) includes the offline app page and three text files. Extract into a new folder. PDF processing stays on the PC.
 
-- **Upgrading from 1.0–1.3.1:** Extract [Folio-Updater.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Updater.zip) into your Folio folder once, then run **Update-Folio.cmd**. Future versions include the updater.
-- **Privacy:** Only the updater contacts GitHub for version information and app files. PDFs, scans and signatures stay on your PC. Open **Folio-Windows.html** directly or create **Folio-Offline.txt** beside the launcher to skip startup checks.
-- **Recovery:** Folio verifies the download, backs up the previous app files and attempts to restore them if installation fails. Existing tabs stay open.
-- **Home:** Select **Updates** to see your version, instructions and the privacy note.
+Microsoft Defender blocked a reported 1.4.0 ZIP download. The report named the archive only. The cause has not been confirmed. Keep blocked downloads quarantined and leave Windows security settings enabled.
+
+- The app no longer includes a Windows launcher, updater, Python helper or build tools. Phone scanning is available as a separate optional download.
+- The optional updater uses a plain script subject to Windows policy. It accepts the new browser package format only, backs up the previous page and replaces only the HTML file. It never updates itself or installs commands from an app download.
+- The 1.4.0 updater is retired. For manual updates and separate downloads, see the [current instructions](README.md#download-and-open).
+
+## 1.4.0 - December 18, 2026 (superseded)
+
+The original optional update prompt introduced **Update now**, **Later** and backup support. It used a single-file updater that is no longer distributed. Follow the 1.4.1 instructions above.
 
 ## 1.3.1 - December 17, 2026
 

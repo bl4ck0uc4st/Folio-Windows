@@ -6,22 +6,19 @@ Merge, split, edit, sign, compress, and convert documents on your own computer. 
 
 ## Download and open
 
-1. [Download Folio-Windows.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Windows.zip).
-2. Right-click the ZIP and choose **Extract All**.
-3. Open **Start-Folio.cmd**, or open **Folio-Windows.html** with Edge or Chrome.
-4. Choose a tool and add your files.
+1. [Download Folio-Windows.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Windows.zip). This is the browser app, not the repository's **Code → Download ZIP**.
+2. Choose **Extract All** and select a new local folder.
+3. Open **Folio-Windows.html** with Edge or Chrome. Choose a tool and add your files.
 
-The launcher selects an installed Edge or Chrome browser. It does not install software or request administrator access. You can also use the HTML file by itself.
+**Version 1.4.1** contains one HTML page and three text files. It needs no Windows scripts, installer or network access to process your PDFs. Windows Defender flagged a download of the previous 1.4.0 ZIP. That alert did not identify an individual file. Leave blocked downloads quarantined and keep protection enabled. Do not reuse the 1.4.0 updater. [Update notes](CHANGELOG.md) · [Checks and limitations](CHECKS.txt)
 
-## Updates in 1.4.0
+## Optional updates
 
-**Already using Folio 1.0–1.3.1?** Download [Folio-Updater.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Updater.zip) once. Extract **Update-Folio.cmd** into your existing Folio folder, beside **Folio-Windows.html**, and double-click it. Keep Folio in its own writable folder.
+Opening **Folio-Windows.html** never checks for updates. To update manually, extract the latest app ZIP into a fresh folder. For automatic prompts, use the separate [Folio-Updater.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Updater.zip). Extract **all three files** beside the HTML page, keeping the `source` subfolder. The previous single-file updater is retired. Windows PowerShell 5.1 needs to permit the script under your existing policy. If blocked, keep the policy in place and use manual updates.
 
-**Start-Folio.cmd** checks for a newer version on launch. If one is available, you’ll see the changes and download size. Choose **Update now** to download, verify and open the new version, or **Later** to keep using your copy. If GitHub is unreachable, Folio opens without a prompt. You can also run **Update-Folio.cmd** at any time.
-
-**Your PDF work stays offline.** The Windows updater requests version information from GitHub and downloads app files only after you choose to update. GitHub receives normal connection details such as your IP address. Folio does not send your documents, scans, signatures, file names, PC name or account name. To skip startup checks, open **Folio-Windows.html** directly or create an empty **Folio-Offline.txt** next to the launcher.
-
-Save your work before switching: open tabs keep their old version. The updater uses Windows PowerShell 5.1, checks the package size and SHA-256 against the release information, and backs up replaced files in a `Folio-backup-…` folder. If replacing a file fails, it tries to restore the previous files. [Read the update notes](CHANGELOG.md).
+- **Start-Folio.cmd** checks GitHub on launch. Choose **Update now** or **Later**. If GitHub is unreachable, the app opens offline. To skip startup checks, open the HTML directly or put an empty **Folio-Offline.txt** beside the launcher.
+- **Update-Folio.cmd** checks manually. On approval, it checks the size and SHA-256 against GitHub's update information, backs up the previous page in a `Folio-backup-…` folder and replaces only **Folio-Windows.html**. Save work in old tabs before switching. Updating the app cannot install Windows helper scripts. Update the optional tools separately.
+- **Your PDF work stays offline.** The separate updater requests version information and approved app downloads. GitHub receives normal connection details such as your IP address. Folio does not send documents, scans, signatures, file names, PC name or account name.
 
 ## New in 1.3.1
 
@@ -42,7 +39,7 @@ Keep the original of any digitally signed PDF. Rewriting it can invalidate its c
 
 **Phone camera → pages appear automatically on your PC → save a local PDF.**
 
-1. Install **Python 3.8 or newer** on the PC if needed. The helper uses only Python's standard library; no extra packages are required.
+1. Extract [Folio-Phone-Scan.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Phone-Scan.zip) beside **Folio-Windows.html**. Install **Python 3.8 or newer** if needed. The helper uses only the standard library.
 2. Connect the phone and PC to the **same trusted private Wi-Fi/network**. The PC can use Ethernet on the same network.
 3. Open **Start-Phone-Scan.cmd** from the extracted ZIP. Keep its console window open. It starts the local scanner and opens Scan to PDF in Edge or Chrome.
 4. Scan the QR code with the phone camera and open the link. Choose **Take photo** for each page, or **Choose from Photos**.
@@ -53,7 +50,7 @@ If Windows Firewall asks, allow Python on your **Private** network. If Edge or C
 
 Photos travel directly from phone to PC over local HTTP. Use a trusted private network. The helper saves no photos to disk: they stay in memory until **New scan**, shutdown, or its 30-minute inactivity timeout. The browser keeps received pages until cleared or closed. No internet connection, cloud service, or account is needed.
 
-The PDF tools and existing-image imports still work without Python or Wi-Fi. For a standalone HTML copy, expand **Using just the HTML file?** in Scan to PDF for the helper download and PowerShell command.
+The PDF tools and existing-image imports still work without Python or Wi-Fi. The browser page does not contain or generate a Python program.
 
 If the phone cannot open the link, check that both devices use the same network and avoid isolated guest Wi-Fi. For a VPN or multiple adapters, run `python folio-scan-helper.py --address 192.168.1.20`, replacing the example with your PC's own private IPv4 address. If the scanner is already running, use its existing browser tab or close its console window before restarting.
 
@@ -84,7 +81,7 @@ The editing example changes **Ready for local review** to **Ready for final revi
 
 ## Personal greeting
 
-Open **Start-Folio.cmd** to detect the Windows PC name locally. The home page shows **Good morning**, **Good afternoon**, or **Good evening** using that computer's local time, and updates while the app remains open.
+The [optional launcher](#optional-updates) can detect the Windows PC name locally. The home page shows **Good morning**, **Good afternoon**, or **Good evening** using that computer's local time, and updates while the app remains open.
 
 Choose **Personalize** beside the greeting to use your own display name instead. Leave it blank to return to the detected PC name. The name is saved only in that browser on that PC. Opening the HTML directly uses the last saved name; a browser cannot read the Windows computer name on its own.
 
@@ -113,7 +110,7 @@ For supported horizontal text, Folio removes the original letters from the page 
 
 - PDF processing happens in your browser on your computer. The phone resizes photos locally before sending them directly to your PC.
 - The desktop page blocks internet and other LAN connections. Its only HTTP exception is `http://127.0.0.1:47321`, the optional scanner helper on this PC. In-memory `blob:` and `data:` resources are also allowed.
-- The [Windows updater](#updates-in-140) runs separately. No background updater or service is installed.
+- The [Windows updater](#optional-updates) runs separately. No background updater or service is installed.
 - PDF tools and PC image imports work without Wi-Fi. Receiving new phone scans needs a local network, but no internet connection.
 - The desktop API requires a pairing token and a loopback connection. The phone uses a separate temporary secret link; it cannot open the desktop API or browse PC files.
 - Opened documents and received scans are held in memory. Stop the scanner and close Folio when finished.
@@ -196,4 +193,4 @@ python source/package_windows.py
 powershell.exe -NoProfile -File tests\test_updater.ps1
 ```
 
-Publish `dist/Folio-Windows.zip`, `dist/Folio-Updater.zip` and `dist/update.json` together on `main` with the corresponding source and generated files. The updater reads the version and checksum from that manifest on GitHub; it skips Git checkouts. Test the Windows launchers in an extracted copy.
+Publish `dist/Folio-Windows.zip`, `dist/Folio-Updater.zip`, `dist/Folio-Phone-Scan.zip` and `dist/update.json` together on `main` with the corresponding source and generated files. The updater reads the version and checksum from that manifest on GitHub; it skips Git checkouts. Scan the ZIPs and extracted contents with up-to-date Microsoft Defender and test the optional launchers in a fresh folder on Windows.

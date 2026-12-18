@@ -43,14 +43,14 @@ Additional bundled software:
 - qpdf 12.2.0 (Apache-2.0) via @neslinesli93/qpdf-wasm 0.3.1 (ISC).
 - PDF.js 3.11.174 form layout styles (Apache-2.0).
 This software is based in part on the work of the Independent JPEG Group.
-See source/NOTICES.txt for additional license texts and notices.
+See NOTICES.txt (source/NOTICES.txt in the repository) for additional license texts and notices.
 
 The PDF page does not contact these links. The separate Windows updater
 contacts GitHub for release information and approved app downloads.
 
 REBUILD
 Obtain the upstream repository at the commit above. Install Python 3 and Node.js.
-From the project directory:
+From the Folio-Windows source repository (separate from this ZIP):
   npm ci --ignore-scripts
   python source\build_windows.py C:\path\to\folio C:\path\to\output
 The PDF tools need no Python or build tools. The optional phone scanner

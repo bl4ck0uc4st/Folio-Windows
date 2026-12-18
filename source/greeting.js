@@ -35,7 +35,7 @@ function personalizeGreeting() {
   openModal({
     title: 'Personalize your greeting',
     body: h('div', null,
-      h('p', null, detected ? `Detected on this PC: ${detected}. Leave the name blank to use it.` : 'Open Start-Folio.cmd to detect the Windows PC name, or enter a name below.'),
+      h('p', null, detected ? `Detected on this PC: ${detected}. Leave the name blank to use it.` : 'Enter a name below, or use the optional Windows launcher to detect the PC name.'),
       h('label', { class: 'greeting-label', for: 'greeting-name' }, 'Display name'), input,
       h('p', { class: 'hint' }, 'Your name stays in this browser. The greeting follows this computer’s local time.')),
     actions: [

@@ -1,4 +1,4 @@
-"""Package the portable app, optional phone scanner, source and instructions."""
+"""Build the browser app and two independent, optional Windows add-ons."""
 from pathlib import Path
 import hashlib
 import json
@@ -14,37 +14,41 @@ if not re.fullmatch(r'[ -~]{1,145}', pkg['updateSummary']):
     raise ValueError('Keep the updater summary to 145 printable ASCII characters')
 if f'<meta name="folio-version" content="{version}">'.encode() not in (root / 'Folio-Windows.html').read_bytes()[:8192]:
     raise ValueError('Rebuild the HTML with the current release version')
-source = root / 'source'
-updater = ((source / 'updater_header.cmd').read_text(encoding='ascii') + '\n# Folio updater code\n'
-           + (source / 'updater.ps1').read_text(encoding='ascii'))
-if (root / 'Update-Folio.cmd').read_text(encoding='ascii') != updater:
-    raise ValueError('Rebuild the standalone updater before packaging')
-files = [root / name for name in [
-    'Folio-Windows.html', 'Start-Folio.cmd', 'Update-Folio.cmd', 'Start-Phone-Scan.cmd',
-    'folio-scan-helper.py', 'READ-ME-FIRST.txt', 'CREDITS.txt', 'CHECKS.txt',
-    'source/updater.ps1', 'source/updater_header.cmd',
-    'source/NOTICES.txt', 'package.json', 'package-lock.json',
-]] + sorted((root / 'source').glob('*.py')) + sorted((root / 'source').glob('*.js')) + sorted((root / 'source').glob('*.css'))
-destination = root / 'dist/Folio-Windows.zip'
-destination.parent.mkdir(exist_ok=True)
-with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-    for file in files:
-        data = file.read_bytes()
-        if file.suffix in ('.cmd', '.txt'):
-            data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
-        elif file.suffix in ('.ps1', '.json', '.js', '.css', '.py'):
-            data = data.replace(b'\r\n', b'\n')
-        archive.writestr(file.relative_to(root).as_posix(), data)
-with zipfile.ZipFile(destination) as archive:
-    assert archive.testzip() is None
-    updater_bytes = archive.read('Update-Folio.cmd')
-print(f'Packaged {destination} ({destination.stat().st_size:,} bytes; {len(files)} files)')
-standalone = destination.with_name('Folio-Updater.zip')
-with zipfile.ZipFile(standalone, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-    archive.writestr('Update-Folio.cmd', updater_bytes)
-print(f'Packaged {standalone} ({standalone.stat().st_size:,} bytes; updater only)')
+# A strict list keeps optional system tools out of the browser package.
+dist = root / 'dist'
+dist.mkdir(exist_ok=True)
+
+
+def package(filename, entries):
+    target = dist / filename
+    with zipfile.ZipFile(target, 'w') as archive:
+        for name, path in entries.items():
+            data = (root / path).read_bytes()
+            if name.endswith(('.cmd', '.txt')):
+                data = data.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n')
+            # Fixed timestamps make two builds from identical inputs comparable.
+            archive.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    with zipfile.ZipFile(target) as archive:
+        if archive.testzip() is not None or archive.namelist() != list(entries):
+            raise ValueError('Archive verification failed: ' + filename)
+    print(f'{filename}: {target.stat().st_size:,} bytes; {len(entries)} files')
+    return target
+
+
+destination = package('Folio-Windows.zip', {
+    'Folio-Windows.html': 'Folio-Windows.html',
+    'READ-ME-FIRST.txt': 'READ-ME-FIRST.txt',
+    'CREDITS.txt': 'CREDITS.txt',
+    'NOTICES.txt': 'source/NOTICES.txt',
+})
+package('Folio-Updater.zip', {name: name for name in (
+    'Start-Folio.cmd', 'Update-Folio.cmd', 'source/updater.ps1',
+)})
+package('Folio-Phone-Scan.zip', {name: name for name in (
+    'Start-Phone-Scan.cmd', 'folio-scan-helper.py',
+)})
 manifest = {
-    'schema': 1, 'name': pkg['name'], 'version': version,
+    'schema': 2, 'name': pkg['name'], 'version': version,
     'summary': pkg['updateSummary'], 'bytes': destination.stat().st_size,
     'sha256': hashlib.sha256(destination.read_bytes()).hexdigest(),
 }

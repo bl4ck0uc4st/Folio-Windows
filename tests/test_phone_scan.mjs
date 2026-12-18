@@ -116,7 +116,7 @@ try {
   check('Leaving Scan to PDF stops polling', await desktop.evaluate(() => PDFToolkit.TOOL.scan.timer === null));
   const ids = await desktop.evaluate(() => Object.keys(PDFToolkit.TOOL));
   for (const id of ids) { await desktop.evaluate(id => PDFToolkit.go(id), id); assert.equal(await desktop.locator('#tool-head h1').count(), 1); }
-  check('All 18 tool screens still open', ids.length === 18);
+  check('All 22 tool screens still open', ids.length === 22);
   await desktop.evaluate(() => PDFToolkit.go('scan')); await desktop.waitForSelector('.qr svg');
   check('Returning restores the scanner connection', await desktop.evaluate(() => !!PDFToolkit.TOOL.scan.timer));
   const blocked = await desktop.evaluate(async () => {

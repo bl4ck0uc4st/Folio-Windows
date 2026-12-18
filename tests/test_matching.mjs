@@ -120,6 +120,83 @@ try {
     check(file + ': redo restores the replacement', await page.evaluate(value => PDFToolkit.TOOL.edit.state.objs.some(o => o.text === value), replacement));
     await c.close();
   }
+  for (const file of ['styles', 'form-banner']) {
+    const {c, page} = await context();
+    await page.goto(app + '#/edit');
+    await page.setInputFiles('#file-input', path.join(output, 'fixtures', file + '.pdf'));
+    await page.waitForSelector('.ed-page.loaded');
+    await page.locator('.tbtn[data-mode="edittext"]').click();
+    await page.waitForSelector('.ed-hitbox');
+    const segments = await page.evaluate(async () => (await PDFToolkit.TOOL.edit.ed.segments(0))
+      .map(s => ({text:s.text, color:s.color, bold:s.font.bold, italic:s.font.italic})));
+    check(file + ': three colours in one line stay independent', segments.slice(0, 3)
+      .map(s => s.text + s.color).join('|') === 'Your#ffffff|ticket#ffbf44|is ready#8fffc8');
+    check(file + ': bold italic style detected', segments[1].bold && segments[1].italic);
+    if (file === 'styles') {
+      await editLine(page, 'Delete this line', '');
+      check('Deleting text alone enables Save PDF', await page.locator('#primary').isEnabled());
+      await page.keyboard.press('Control+z');
+      check('Undoing deletion restores the original hit area', await page.locator('.ed-hitbox').count() === segments.length);
+      await page.keyboard.press('Control+y');
+      await editLine(page, 'ticket', 'boarding pass');
+      const beforeNext = await page.locator('.ed-text').evaluate(el => el.getBoundingClientRect().right);
+      const nextStart = await page.locator('.ed-hitbox[data-seg="2"]').evaluate(el => el.getBoundingClientRect().left);
+      check('A longer replacement fits before the next colour', beforeNext <= nextStart + 2);
+      await page.keyboard.press('Control+z');
+    }
+    await editLine(page, 'ticket', 'pass');
+    await page.waitForSelector('.ed-page canvas.ed-bg');
+    const preview = await page.locator('.ed-text').first().evaluate(el => {
+      const style = getComputedStyle(el);
+      return [style.webkitTextFillColor, style.fontWeight, style.fontStyle];
+    });
+    check(file + ': preview uses the original gold, bold and italic', preview.join('|') === 'rgb(255, 191, 68)|700|italic');
+    if (file === 'styles') {
+      await page.locator('.ed-hitbox[data-seg="3"]').click();
+      const ta = page.locator('.ed-textarea');
+      check('Light text stays on a transparent typing surface', await ta.evaluate(el =>
+        getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).webkitTextFillColor === 'rgba(239, 255, 255, 0.76)'));
+      await ta.fill('Updated booking');
+      await page.keyboard.press('Escape');
+      await editLine(page, 'Pending review', 'Approved');
+      await editLine(page, 'Change this value', 'New value');
+      check('Outlined lettering retains its stroke in preview', await page.locator('.ed-text').nth(2)
+        .evaluate(el => getComputedStyle(el).webkitTextStrokeColor === 'rgb(151, 37, 63)'));
+      check('Synthetic slant and multiply blend retained in preview', await page.locator('.ed-text').nth(3)
+        .evaluate(el => el.style.transform.includes('skewX') && getComputedStyle(el).mixBlendMode === 'multiply'));
+    }
+    await page.locator('.tbtn[data-mode="select"]').click();
+    await save(page, file + '-edited');
+    await page.locator('.ed-page').screenshot({path: path.join(output, file + '-preview.png')});
+    if (file === 'styles') {
+      await page.locator('.tbtn[data-mode="edittext"]').click();
+      await editLine(page, 'Embedded italic', 'Embedded é italic');
+      check('One unsupported glyph keeps the source face on surrounding text', await page.locator('.ed-text').last()
+        .evaluate(el => getComputedStyle(el).fontFamily.includes('FolioSource_')));
+      await save(page, 'mixed-subset');
+    } else {
+      await page.locator('.tbtn[data-mode="redact"]').click();
+      const bounds = await page.locator('.ed-page').boundingBox();
+      const at = async (x,y) => page.mouse.move(bounds.x + x * bounds.width / 540, bounds.y + y * bounds.height / 420);
+      await at(46, 96);
+      await page.mouse.down();
+      await at(320, 136);
+      await page.mouse.up();
+      await save(page, 'styles-redacted');
+    }
+    await c.close();
+  }
+  {
+    const {c, page} = await context();
+    await page.goto(app + '#/edit');
+    await page.setInputFiles('#file-input', path.join(output, 'fixtures', 'inline.pdf'));
+    await page.waitForSelector('.ed-page.loaded');
+    await page.locator('.tbtn[data-mode="edittext"]').click();
+    await page.waitForSelector('.ed-hitbox');
+    await editLine(page, 'Change me', 'OK');
+    await save(page, 'inline-edited');
+    await c.close();
+  }
   check('No application JavaScript errors', errors.length === 0);
   check('No HTTP or HTTPS requests', requests.length === 0);
 } finally {

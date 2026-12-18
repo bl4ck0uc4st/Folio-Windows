@@ -3,10 +3,14 @@ https://github.com/bl4ck0uc4st/folio
 Inspected upstream commit: 1c4edf9a3542ccf86e14593af7c030b00f7f93ef
 
 Windows adaptation:
+- Offline AES-256 lock/unlock, PDF and XFA reading, and watermark previews.
+- Size comparisons, lossless compression and additional image compression.
 - Local Windows PC-name greeting with a saved display-name override.
 - Live greeting updates based on the PC clock.
 - Existing-text font reuse, fractional sizes, colours, baseline, and spacing.
-- Separate text hit targets for mixed font styles, plus no-op edit handling.
+- Separate targets for mixed colours, outlines, opacity, scale and slant.
+- Modified PDF.js display renderer for per-glyph inspection and selective
+  drawing. Text edits preserve background artwork and neighbouring text.
 - Windows text, fonts, signature-font choices, and keyboard hints.
 - Ctrl+Y redo in the editor.
 - Restored QR phone pairing and automatic page arrival over private Wi-Fi.
@@ -34,10 +38,18 @@ Carlito / Caladea and bundled compatible font assets — SIL Open Font License.
 DrawingML shape outlines — ECMA-376 definitions distributed with Apache POI
   (Apache-2.0): https://github.com/apache/poi
 
+Additional bundled software:
+- qpdf 12.2.0 (Apache-2.0) via @neslinesli93/qpdf-wasm 0.3.1 (ISC).
+- PDF.js 3.11.174 form layout styles (Apache-2.0).
+This software is based in part on the work of the Independent JPEG Group.
+See source/NOTICES.txt for additional license texts and notices.
+
 The links are attribution text. Opening or using Folio does not contact them.
 
 REBUILD
-Obtain the upstream repository at the commit above. With Python 3 installed:
+Obtain the upstream repository at the commit above. Install Python 3 and Node.js.
+From the project directory:
+  npm ci --ignore-scripts
   python source\build_windows.py C:\path\to\folio C:\path\to\output
 The PDF tools need no Python or build tools. The optional phone scanner
 needs Python 3.8+ and no extra packages.

@@ -20,6 +20,10 @@
 .greeting-title h1 { overflow-wrap: anywhere; }
 .greeting-label { display: block; margin: 16px 0 6px; font-weight: 600; }
 .ed-original-style { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+.ed-hitbox:not(:hover) { background: transparent; }
+.ed-page { isolation: isolate; }
+.ed-layer { z-index: auto; }
+.ed-textarea { caret-color: currentColor; }
 @media (max-width: 600px) {
   .windows-edition { display: none; }
 }
@@ -28,3 +32,59 @@
 .scan-manual summary { cursor: pointer; color: var(--ink); }
 .scan-manual .btn { margin: 10px 0; }
 .scan-manual .cmd .btn { margin: 0; }
+
+/* Reader and document controls */
+.tool-glyph.g-protect { color: var(--c-word); }
+.pdf-panel {
+  background: var(--chrome); border: 1px solid var(--line); border-radius: 15px;
+  padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0;
+}
+.pdf-panel p, .pdf-panel .field-error { margin: 0; line-height: 1.5; }
+.pdf-panel .field-error:empty { display: none; }
+.pdf-password { max-width: 440px; margin: clamp(14px,7vh,90px) auto; gap: 18px; }
+.pdf-password .primary { padding: 11px 16px; }
+.pdf-info { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+.pdf-info-name { display: grid; gap: 3px; min-width: 0; }
+.pdf-info-name strong, .pdf-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-label { display: grid; gap: 7px; font-size: 13px; font-weight: 550; min-width: 0; }
+.pdf-label input { min-width: 0; max-width: 100%; }
+.pdf-reader-header { display: flex; gap: 6px 24px; flex-wrap: wrap; align-items: center; }
+.pdf-filename { color: var(--muted); font-size: 13px; }
+.pdf-caution { color: var(--warn); font-size: 13px; line-height: 1.45; }
+.pdf-reader { margin: 0 auto; max-width: 960px; }
+.pdf-paper {
+  background: #fff; color-scheme: light; color: black; position: relative; isolation: isolate;
+  box-shadow: var(--sheet-shadow); overflow: hidden; margin: 0 auto;
+}
+.pdf-paper > span, .pdf-paper > p { display: block; padding: 18px; color: #4d5655; }
+.pdf-paper canvas { width: 100%; height: 100%; display: block; }
+.pdf-paper .xfaLayer { font-family: Arial,sans-serif; }
+.pdf-paper .xfaLayer :is(input, textarea, select, button):disabled { opacity: 1; color: inherit; -webkit-text-fill-color: currentColor; }
+.pdf-paper .xfaLayer :is(.xfaTextfield, .xfaSelect) { background-color: rgba(0, 54, 224, .10); }
+.pdf-paper .xfaLayer *:required { outline: none; }
+.wm-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 28px; max-width: 1160px; margin: 0 auto; align-items: start; }
+.wm-stage { text-align: center; min-width: 0; }
+.wm-preview { display: flex; justify-content: center; margin-bottom: 14px; }
+.wm-preview canvas { display: block; max-width: 100%; max-height: max(320px, calc(100vh - 245px)); object-fit: contain; box-shadow: var(--sheet-shadow); }
+.wm-input { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; }
+.wm-input input[type=color] { height: 34px; width: 46px; border: 1px solid var(--control-line); border-radius: 7px; background: var(--control); }
+.wm-controls .seg button { flex: 1; }
+.wm-controls input[type=range] { accent-color: var(--ink); width: 100%; margin: 0; }
+.wm-setting { display: flex; justify-content: space-between; }
+.wm-setting output { color: var(--ink); font-variant-numeric: tabular-nums; }
+.compress-rows .result { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.compress-rows .result .saved { margin-left: 0; }
+@media (max-width: 960px) {
+  .wm-layout { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .wm-preview canvas { max-height: 38vh; }
+  .compress-rows .row { grid-template-columns: 44px minmax(0,1fr) auto; gap: 6px 12px; }
+  .compress-rows .row .slot { width: 44px; }
+  .compress-rows .result { grid-column: 2 / -1; justify-content: flex-start; }
+  .compress-rows .row-actions { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 550px) {
+  .main[data-tool=compress] .field { flex-wrap: wrap; }
+  .main[data-tool=compress] .seg button { padding-inline: 7px; }
+  .main[data-tool=reader] .bar-opts { gap: 8px; flex-basis: auto; }
+  .main[data-tool=reader] .bar-inner { gap: 8px; }
+}

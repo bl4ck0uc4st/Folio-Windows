@@ -34,13 +34,41 @@ KEEP FILES ONLY ON THIS COMPUTER
   own settings. The app's network policy governs the app itself.
 
 TOOLS
-Organize: merge PDFs/images, split/extract/delete pages, reorder, rotate, crop.
+Organize: PDF Reader, merge PDFs/images, split/extract/delete pages, reorder,
+  rotate, crop.
 Edit and sign: text, notes, highlights, drawing, shapes, images, white-out,
-  redaction, signatures, initials, dates, checkmarks, and page numbers.
+  redaction, signatures, initials, dates, checkmarks, page numbers, and watermarks.
 Optimize: PDF compression.
+Protect: Lock PDF and Unlock PDF.
 To PDF: images; local scan/photo cleanup; Word (.docx), PowerPoint (.pptx),
   Excel (.xlsx), and CSV/TSV.
 From PDF: JPG, Word (.docx), PowerPoint (.pptx), and Excel (.xlsx).
+
+PDF READER AND ADOBE FORMS
+Choose PDF Reader for ordinary PDFs and supported Adobe XFA forms that
+normally display "Please wait...". Navigate pages and adjust zoom to read
+them. This is a read-only preview. Some dynamic features may be missing.
+Use the original in desktop Acrobat Reader to fill and validate IRCC forms
+and generate barcodes. Folio does not run scripts contained in PDFs.
+
+LOCK AND UNLOCK
+Lock PDF: type a new password twice to save an AES-256 protected copy.
+Keep your password safe. Folio does not store it and cannot recover it.
+Unlock PDF: use the current password to save a copy without encryption.
+For editing restrictions on a file that opens without a password, use the
+owner password. Keep signed originals; rewriting can invalidate signatures.
+
+WATERMARK PDF
+Choose text or a PNG/JPG logo. Adjust size, opacity, angle and position.
+Use the preview to check the result. Leave Pages empty for the entire PDF
+or enter the page numbers and ranges you want, for example 1, 3-5.
+
+COMPRESS PDF
+Start with Balanced. Choose Strong to reduce image detail further, or
+Lossless to leave image quality alone. Folio compares output sizes, shows
+actual savings and downloads only smaller copies. Some files are already
+compact. Flatten pages also tries an image-only copy. If that copy wins,
+it loses selectable text, links and form fields. Leave it off to keep them.
 
 PERSONAL GREETING
 Start-Folio.cmd passes this Windows PC name to the app locally. The greeting
@@ -49,10 +77,17 @@ own display name; leave it blank to use the detected PC name. A direct HTML
 opening uses the last saved name or a greeting without a name.
 
 EDIT EXISTING TEXT
-Choose Edit PDF, then Edit text. Original PDF fonts are reused when they have
-the characters in your replacement. Font size, colour, baseline, horizontal
-scale, and spacing are retained. Different styles stay separate. A font subset
-that lacks a new character uses a compatible replacement font.
+Choose Edit PDF, then Edit text. Click the box around the colour or style
+you want to edit. Type the replacement and press Esc to finish. Clear the
+box to delete the text. Ctrl+Z undoes the change.
+
+Folio keeps the original lettering, colour, spacing, slant, outline and
+opacity where supported. New letters missing from the original font may use
+a compatible face. Longer text can narrow to fit before the next style.
+The original background stays in place. If the source text cannot be matched,
+Folio restores a small background image. The old words may still be searchable
+in that case. For private information, use Redact. Scans and letters drawn
+as artwork cannot be edited as ordinary text.
 
 WINDOWS SHORTCUTS
 Ctrl+O         Add files to the current tool.

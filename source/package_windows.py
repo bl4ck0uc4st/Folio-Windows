@@ -6,6 +6,7 @@ root = Path(__file__).resolve().parent.parent
 files = [root / name for name in [
     'Folio-Windows.html', 'Start-Folio.cmd', 'Start-Phone-Scan.cmd',
     'folio-scan-helper.py', 'READ-ME-FIRST.txt', 'CREDITS.txt', 'CHECKS.txt',
+    'source/NOTICES.txt', 'package.json', 'package-lock.json',
 ]] + sorted((root / 'source').glob('*.py')) + sorted((root / 'source').glob('*.js')) + sorted((root / 'source').glob('*.css'))
 destination = root / 'dist/Folio-Windows.zip'
 destination.parent.mkdir(exist_ok=True)

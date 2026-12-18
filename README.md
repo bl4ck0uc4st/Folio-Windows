@@ -13,6 +13,21 @@ Merge, split, edit, sign, compress, and convert documents on your own computer. 
 
 The launcher selects an installed Edge or Chrome browser. It does not install software or request administrator access. You can also use the HTML file by itself.
 
+## New in 1.3.1
+
+**Edit text** now separates different colours even within one line. Replacements inherit the original lettering and preserve the artwork behind the text. [See a before-and-after comparison](#edit-existing-text).
+
+[Read the December 17 update notes](CHANGELOG.md) for the editor fixes, PDF protection, watermarking, XFA preview and compression improvements.
+
+## New in 1.3
+
+- **PDF Reader** opens ordinary PDFs and previews supported Adobe XFA forms that otherwise show “Please wait…”. Use the page controls and zoom to review the form. Folio does not run document scripts. For IRCC validation, barcode generation and submission, open the original in desktop Acrobat Reader. See [IRCC's instructions](https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=767).
+- **Lock PDF** saves a separate AES-256 encrypted copy. Enter a new password twice and keep it safe. **Unlock PDF** requires the current password and saves an unencrypted copy without converting pages to pictures. For a PDF that opens without a password but restricts changes, use the owner password. Folio does not store or recover passwords.
+- **Watermark PDF** previews text or a PNG/JPG logo. Adjust size, opacity, angle and placement. Leave Pages blank for the whole file or enter a range like `1, 3-5`.
+- **Compress PDF** compares actual file sizes and saves only smaller copies. **Lossless** optimizes internal PDF data. **Light**, **Balanced** and **Strong** also try image compression. **Flatten pages** adds a candidate that turns pages into images and loses selectable text, links and fields. This option starts off for each new file.
+
+Keep the original of any digitally signed PDF. Rewriting it can invalidate its certificate signature. Open dynamic forms directly in PDF Reader.
+
 ## Scan from your phone
 
 **Phone camera → pages appear automatically on your PC → save a local PDF.**
@@ -32,7 +47,7 @@ The PDF tools and existing-image imports still work without Python or Wi-Fi. For
 
 If the phone cannot open the link, check that both devices use the same network and avoid isolated guest Wi-Fi. For a VPN or multiple adapters, run `python folio-scan-helper.py --address 192.168.1.20`, replacing the example with your PC's own private IPv4 address. If the scanner is already running, use its existing browser tab or close its console window before restarting.
 
-## Screenshots
+## Screenshots from 1.2
 
 Click an image to open it at full size. These are browser captures in Chromium on Linux, using sample documents; the phone view uses mobile emulation. QR codes shown are from ended test sessions: generate a new code on your PC. `DESKTOP-FOLIO` is an example PC name; your greeting follows your own PC name and local time.
 
@@ -65,17 +80,22 @@ Choose **Personalize** beside the greeting to use your own display name instead.
 
 ## Edit existing text
 
-Choose **Edit PDF → Edit text**, then select the words to change. The editor keeps the original font when its replacement characters are available, together with the fractional font size, colour, baseline, horizontal scaling, and character spacing. Adjacent words with different fonts or styles stay separate.
+Choose **Edit PDF → Edit text**. Click the box around the colour or style you want to change. Type the replacement and press **Esc** to finish. Clear the box to delete those words. Use **Ctrl+Z** to undo. Leaving text unchanged adds no undo step.
 
-Clicking a line and leaving it unchanged does not replace it or add an undo step. If an embedded font subset lacks a new character, the editor uses a compatible font for that replacement.
+[![The gold word ticket changes to pass on a striped gradient. The transparent italic subtitle, outlined heading and slanted blue text also retain their styles.](docs/screenshots/styled-text.png)](docs/screenshots/styled-text.png)
+
+The example shows the original PDF and the saved result. Folio reads each letter's colour, font, size, slant, outline, opacity and spacing. If an embedded font lacks a new character, only the missing characters use a compatible font when possible. Long replacements can narrow to fit before the next style or the edge of the page. Neighbouring text stays in place.
+
+For supported horizontal text, Folio removes the original letters from the page content and keeps the background intact. If it cannot match the PDF's underlying text safely, it restores a small image of the background and places the replacement on top. In that case original words may remain searchable. Use **Redact** to remove private information. Scans, text converted to artwork, and some custom fonts or effects may not be editable or may look different.
 
 ## Tools
 
 | Group | Tools |
 | --- | --- |
-| Organize | Merge PDFs and images, split or extract pages, delete pages, reorder, rotate, crop |
-| Edit and sign | Edit text, add notes, highlight, draw, add shapes or pictures, white-out, redact, sign, add page numbers |
+| Organize | PDF Reader, merge PDFs and images, split or extract pages, delete pages, reorder, rotate, crop |
+| Edit and sign | Edit text, add notes, highlight, draw, add shapes or pictures, white-out, redact, sign, add page numbers, watermark |
 | Optimize | Compress PDF |
+| Protect | Lock PDF, Unlock PDF |
 | Convert to PDF | Images, phone scanning over private Wi-Fi, local scan/photo cleanup, Word, PowerPoint, Excel, CSV/TSV |
 | Convert from PDF | JPG/PNG, Word, PowerPoint, Excel |
 
@@ -115,19 +135,20 @@ The app uses your browser's download controls. Enable the browser's option to as
 
 ## Validation
 
-Current checks cover all 18 tool screens, PC-name greetings, existing-text font matching, and phone-scanning workflows. Exported text PDFs and phone-scan PDFs are checked with independent readers. See [CHECKS.txt](CHECKS.txt) for results.
+Checks cover all 22 screens, password protection and removal, XFA preview, watermarks, compression, PC-name greetings, font matching and phone scanning. Independent readers verify exports. See [CHECKS.txt](CHECKS.txt) for measurements and limitations.
 
 Phone-scanning tests use two browser contexts and the actual Python helper to check uploads, automatic arrival, capture order, removal from both screens, reloads, new scans, stale uploads, offline PDF export, shutdown, and the loopback-only network exception.
 
-Tests ran in Chromium 153 on Linux. Native Windows, firewall prompts, and physical iPhone/Android camera capture were not available for testing. The Windows launchers were reviewed statically. See [CHECKS.txt](CHECKS.txt) for current results.
+Tests ran in Chromium 158 on Linux. Native Windows, firewall prompts, and physical iPhone/Android camera capture were not available for testing. The Windows launchers were reviewed statically.
 
 ## Source and rebuilding
 
 This edition adapts [Folio](https://github.com/bl4ck0uc4st/folio) at commit `1c4edf9a3542ccf86e14593af7c030b00f7f93ef`. The application source and bundled libraries are also present inside `Folio-Windows.html`.
 
-To rebuild the Windows adaptation, obtain the upstream repository at that commit and run:
+To rebuild, obtain the upstream repository at that commit, install Python 3 and Node.js, and run these commands in the Windows project. The build verifies the pinned qpdf WebAssembly files and embeds them for offline use.
 
 ```powershell
+npm ci --ignore-scripts
 python source\build_windows.py C:\path\to\folio C:\path\to\output
 ```
 
@@ -140,15 +161,19 @@ See [CREDITS.txt](CREDITS.txt) for upstream and bundled-project attribution.
 These tools are needed only for development:
 
 ```sh
-npm install
+npm ci --ignore-scripts
 npx playwright install chromium
 python -m pip install -r tests/requirements.txt
 python tests/make_matching_fixtures.py
 python tests/make_phone_fixtures.py
+python tests/make_pdf_tools_fixtures.py
 python tests/test_phone_helper.py
 npm test
 python tests/verify_matching.py
 python tests/verify_phone_scan.py
+python tests/verify_pdf_tools.py
 ```
 
-Build the portable ZIP with `python source/package_windows.py` after rebuilding the app and updating its instructions.
+The PDF tests include a synthetic XFA file. To also check the five-page visitor visa form, set `FOLIO_IRCC_SAMPLE` to a local blank IMM 5257 E PDF before running the tests. No immigration forms or user documents are distributed with Folio.
+
+Build the portable ZIP with `python source/package_windows.py` after rebuilding the app into the repository root and updating its instructions.

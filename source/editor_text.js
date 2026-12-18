@@ -217,7 +217,7 @@ function editorFontCodec(doc, resource) {
     return editorPdfNumber(cid.lookup(N('DW')), 1000);
   };
   const lengths = [...new Set([...mapping.keys()].map(s => s.length))].sort((a, b) => b - a);
-  const encode = (text) => {
+  const encode = (text, allowMissing = false) => {
     const parts = [];
     for (let i = 0; i < text.length;) {
       let hit = null;
@@ -225,7 +225,10 @@ function editorFontCodec(doc, resource) {
         const unicode = text.slice(i, i + length), hex = mapping.get(unicode);
         if (hex) { hit = { hex, unicode, width: widthFor(hex, unicode) }; break; }
       }
-      if (!hit) return null;
+      if (!hit) {
+        if (!allowMissing) return null;
+        hit = {unicode: String.fromCodePoint(text.codePointAt(i))};
+      }
       parts.push(hit); i += hit.unicode.length;
     }
     return parts;
@@ -264,7 +267,7 @@ async function editorLoadCompatibleFont(family, bold, italic) {
 async function editorMatchedStyle(src, index, seg) {
   const family = familyFromName(seg.font.name, seg.font);
   const mapped = mapFont(family);
-  const fallback = seg.font.mono ? 'courier' : mapped.family;
+  const fallback = seg.font.mono ? 'courier' : seg.font.serif && mapped.family === 'helvetica' ? 'times' : mapped.family;
   await editorLoadCompatibleFont(fallback, seg.font.bold, seg.font.italic);
   let key = null, record = null;
   const sourceName = seg.font.sourceName || seg.font.name;
@@ -272,8 +275,8 @@ async function editorMatchedStyle(src, index, seg) {
     const lib = await getLib(src), page = lib && lib.getPage(index);
     const resource = page && editorFindFont(lib, page, sourceName);
     const codec = resource && editorFontCodec(lib, resource);
-    if (codec && codec.encode(seg.text)) {
-      key = `${src.id}/${index}/${resource.name}`;
+    if (codec && codec.encode(seg.text, true).some(p => p.hex)) {
+      key = `${src.id}/${index}/${seg.fontRef}`;
       record = editorSourceFonts.get(key);
       if (!record) {
         record = { name: resource.name, codec, fallback, bold: !!seg.font.bold, italic: !!seg.font.italic, css: null };
@@ -287,66 +290,145 @@ async function editorMatchedStyle(src, index, seg) {
             cmap = editorTtfCmap(bytes);
             if (cmap) cmap.repaired = true;
           }
-          if (cmap && codec.previewSupported(seg.text, cmap)) {
+          if (cmap) {
             const css = 'FolioSource_' + uid('font');
-            const face = new FontFace(css, bytes, { weight: record.bold ? '700' : '400', style: record.italic ? 'italic' : 'normal' });
-            document.fonts.add(await face.load()); record.css = JSON.stringify(css);
-            record.previewSupported = text => codec.previewSupported(text, cmap);
+            // Only use glyphs with a confirmed Unicode mapping. Let the CSS
+            // fallback face fill gaps without changing the rest of the line.
+            const points = [];
+            for (const ch of codec.mapping.keys()) {
+              if (codec.previewSupported(ch, cmap)) points.push('U+' + ch.codePointAt(0).toString(16));
+            }
+            if (points.length) {
+              const face = new FontFace(css, bytes, {weight: record.bold ? '700' : '400', style: record.italic ? 'italic' : 'normal', unicodeRange: points.join(',')});
+              document.fonts.add(await face.load());
+              record.face = face; record.css = JSON.stringify(css);
+            }
           }
         } catch { /* use a compatible browser face */ }
         editorSourceFonts.set(key, record);
       }
     }
   } catch (error) { console.warn('Original font unavailable', error); }
-  const scale = clamp(seg.horizontalScale || 1, 0.1, 10);
-  const parts = record && record.codec.encode(seg.text);
-  const natural = parts ? parts.reduce((s, p) => s + p.width * seg.size / 1000, 0) : textWidth(winNormalize(seg.text), { family: fallback, bold: seg.font.bold, italic: seg.font.italic, size: seg.size });
-  const spacing = (seg.w / scale - natural) / Math.max(1, parts ? parts.length : Array.from(seg.text).length);
-  const tracking = Math.abs(spacing) <= seg.size * 0.35 ? spacing / seg.size : 0;
-  return { font: fallback, sourceFontKey: key, sourceFontName: family, horizontalScale: scale, tracking };
+  const {color, horizontalScale, tracking, wordSpacing, skew, renderMode,
+    strokeColor, strokeWidth, strokeOpacity, opacity, blend, room} = seg;
+  return {font: fallback, sourceFontKey: key, sourceFontName: family, color, horizontalScale,
+    tracking, wordSpacing, skew, renderMode, strokeColor, strokeWidth, strokeOpacity, opacity, blend, room};
 }
-function editorOriginalFont(o, text = o.text || '') {
+
+function editorOriginalFont(o) {
   const record = o.sourceFontKey && editorSourceFonts.get(o.sourceFontKey);
   if (!record || o.font !== record.fallback || !!o.bold !== record.bold || !!o.italic !== record.italic) return null;
-  return String(text).split('\n').every(line => record.codec.encode(line) !== null) ? record : null;
+  return record;
 }
-function editorCssFamily(o, text = o.text || '') {
-  const record = editorOriginalFont(o, text);
-  if (record && record.css && record.previewSupported(String(text).replace(/\n/g, ''))) return record.css;
-  if (['carlito', 'caladea'].includes(o.font)) return `"FolioEditor_${o.font}", ${CSS_FAMILY[o.font]}`;
-  return CSS_FAMILY[o.font] || CSS_FAMILY.helvetica;
-}
-function editorTextWidth(o, text) {
-  const scale = o.horizontalScale || 1, spacing = (o.tracking || 0) * o.size * scale;
-  const original = editorOriginalFont(o, text), parts = original && original.codec.encode(text);
-  if (parts) return parts.reduce((s, p) => s + p.width * o.size / 1000 * scale + spacing, 0);
-  return textWidth(winNormalize(text), { family: o.font || 'helvetica', bold: o.bold, italic: o.italic, size: o.size, scale, spacing });
-}
-function editorBaseline(o) { return baselineRatio(o.font || 'helvetica', o.bold, o.italic, editorCssFamily(o)); }
-function editorTextAppearance(o, text, scale = 1) {
-  const family = editorCssFamily(o, text), tracking = (o.tracking || 0) * o.size;
-  const line = String(text || ' ').split('\n').find(s => s) || ' ';
-  editorMeasureCtx.font = `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${o.size}px ${family}`;
-  editorMeasureCtx.fontKerning = 'none';
-  const measured = editorMeasureCtx.measureText(line).width + tracking * Array.from(line).length;
-  const desired = editorTextWidth(o, line);
-  const horizontal = measured > 0 && desired > 0 ? clamp(desired / measured, 0.1, 10) : 1;
-  return { font: `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${o.size * scale}px/${LINE_H} ${family}`, letterSpacing: `${tracking * scale}px`, transform: `scaleX(${horizontal})`, transformOrigin: 'left top', fontKerning: 'none', fontVariantLigatures: 'none' };
-}
-function editorDrawOriginal(pc, o, lines) {
+function editorCssFamily(o) {
   const record = editorOriginalFont(o);
-  if (!record) return false;
-  const resource = editorFindFont(pc.doc, pc.page, record.name);
-  if (!resource) return false;
-  const encoded = lines.map(line => record.codec.encode(line));
-  if (encoded.some(parts => parts === null)) return false;
-  const ref = resource.ref instanceof PDFLib.PDFRef ? resource.ref : pc.doc.context.register(resource.dict);
-  const name = pc.page.node.newFontDictionary('Original', ref);
-  const scale = o.horizontalScale || 1, spacing = (o.tracking || 0) * o.size;
+  const family = CSS_FAMILY[o.font] || CSS_FAMILY.helvetica;
+  const fallback = ['carlito', 'caladea'].includes(o.font) ? `"FolioEditor_${o.font}", ${family}` : family;
+  return record?.css ? record.css + ', ' + fallback : fallback;
+}
+
+/* Use the same widths, style and subset decisions for the editor and the PDF.
+   A new letter absent from the subset must not change the rest of a sentence. */
+function editorLine(o, text, record = editorOriginalFont(o)) {
+  const tracking = (o.tracking || 0) * o.size, word = (o.wordSpacing || 0) * o.size;
+  const runs = [];
+  if (record) {
+    for (const part of record.codec.encode(text, true)) {
+      const original = !!part.hex;
+      let run = runs[runs.length - 1];
+      if (!run || run.original !== original) {
+        run = {original, text: '', hex: '', width: 0};
+        runs.push(run);
+      }
+      run.text += part.unicode;
+      if (original) {
+        run.hex += part.hex;
+        run.width += part.width * o.size / 1000 + tracking + (part.hex === '20' ? word : 0);
+      }
+    }
+  } else runs.push({original: false, text});
+  let width = 0;
+  for (const run of runs) {
+    if (!run.original) {
+      const str = winNormalize(run.text);
+      run.width = textWidth(str, {family: o.font || 'helvetica', bold: o.bold, italic: o.italic,
+        size: o.size, spacing: tracking}) + word * (str.split(' ').length - 1);
+    }
+    width += run.width;
+  }
+  let scale = o.horizontalScale || 1;
+  // Fit longer replacements before the next colour/style or the page edge.
+  if (o.cover && o.room > 0 && width * scale > o.room && o.x === o.originalStyle?.x)
+    scale = o.room / width;
+  return {runs, width: width * scale, scale, tracking, word};
+}
+function editorTextWidth(o, text) { return editorLine(o, text).width; }
+function editorBaseline(o) {
+  return o.baseRatio ?? baselineRatio(o.font || 'helvetica', o.bold, o.italic, editorCssFamily(o));
+}
+function editorTextAppearance(o, text, scale = 1) {
+  const family = editorCssFamily(o), tracking = (o.tracking || 0) * o.size, word = (o.wordSpacing || 0) * o.size;
+  const line = String(text || ' ').split('\n').find(s => s) || ' ';
+  const font = `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${o.size * scale}px`;
+  editorMeasureCtx.font = `${font} ${family}`;
+  editorMeasureCtx.fontKerning = 'none';
+  const measured = editorMeasureCtx.measureText(line).width / scale + tracking * Array.from(line).length + word * (line.split(' ').length - 1);
+  const desired = editorTextWidth(o, line);
+  const horizontal = measured > 0 && desired > 0 ? desired / measured : 1;
+  const skew = o.skew ? ` skewX(${Math.atan(o.skew / horizontal)}rad)` : '';
+  const appearance = {
+    font: `${font}/${LINE_H} ${family}`, letterSpacing: `${tracking * scale}px`, wordSpacing: `${word * scale}px`,
+    transform: `scaleX(${horizontal})${skew}`, transformOrigin: `left ${editorBaseline(o) * o.size * scale}px`,
+    fontKerning: 'none', fontVariantLigatures: 'none',
+  };
+  if (o.originalText != null) {
+    appearance.background = 'transparent';
+    appearance.caretColor = o.color;
+    appearance.webkitTextFillColor = o.renderMode === 1 ? 'transparent' : cssColor(hexColor(o.color), o.opacity);
+    if (o.renderMode) {
+      const ink = o.renderMode === 1 ? o.color : o.strokeColor;
+      appearance.webkitTextStroke = `${Math.max(.25, o.strokeWidth * scale)}px ${cssColor(hexColor(ink), o.strokeOpacity)}`;
+    }
+    if (o.blend) appearance.mixBlendMode = [...editorBlends].find(([, pdf]) => pdf === o.blend)?.[0];
+  }
+  return appearance;
+}
+
+function editorDrawText(pc, o, lines) {
+  let record = editorOriginalFont(o), name;
+  if (record) {
+    const resource = editorFindFont(pc.doc, pc.page, record.name);
+    if (!resource) record = null;
+    else {
+      const ref = resource.ref instanceof PDFRef ? resource.ref : pc.doc.context.register(resource.dict);
+      name = pc.page.node.newFontDictionary('Original', ref);
+    }
+  }
+  const color = hexColor(o.color), mode = o.renderMode || 0;
+  pc.save();
+  pc.alpha(o.opacity ?? 1, o.strokeOpacity ?? 1, o.blend);
+  if (mode) {
+    pc.strokeColor(mode === 1 ? color : hexColor(o.strokeColor));
+    pc.lineWidth(o.strokeWidth);
+  }
   lines.forEach((line, n) => {
     if (!line) return;
     const y = o.y + editorBaseline(o) * o.size + n * o.size * LINE_H;
-    pc.push(`q BT ${name} ${fmtN(o.size)} Tf ${fmtN(scale * 100)} Tz ${fmtN(spacing)} Tc ${(hexColor(o.color)).map(fmtN).join(' ')} rg 1 0 0 -1 ${fmtN(o.x)} ${fmtN(y)} Tm <${encoded[n].map(p => p.hex).join('')}> Tj ET Q`);
+    const {runs, scale, tracking, word} = editorLine(o, line, record);
+    let x = o.x;
+    pc.save();
+    if (o.skew) pc.transform(1, 0, o.skew, 1, -o.skew * y, 0);
+    pc.push(`BT ${fmtN(word)} Tw 0 Ts 0 Tc 100 Tz 0 Tr ET`);
+    for (const run of runs) {
+      if (run.original) {
+        pc.push(`q BT ${name} ${fmtN(o.size)} Tf ${fmtN(scale * 100)} Tz ${fmtN(tracking)} Tc ${mode} Tr ${color.map(fmtN).join(' ')} rg 1 0 0 -1 ${fmtN(x)} ${fmtN(y)} Tm <${run.hex}> Tj ET Q`);
+      } else {
+        pc.text(run.text, x, y, {family: o.font || 'helvetica', bold: o.bold, italic: o.italic,
+          size: o.size, color, scale, spacing: tracking * scale, render: mode});
+      }
+      x += run.width * scale;
+    }
+    pc.restore();
   });
-  return true;
+  pc.restore();
 }

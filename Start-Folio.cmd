@@ -1,6 +1,6 @@
 @echo off
 setlocal DisableDelayedExpansion
-rem Portable local launcher. No installs, downloads, server, or admin rights.
+rem Open the HTML directly or add Folio-Offline.txt to skip update checks.
 set "FOLIO_FILE=%~dp0Folio-Windows.html"
 if not exist "%FOLIO_FILE%" (
   echo Folio-Windows.html was not found.
@@ -8,7 +8,12 @@ if not exist "%FOLIO_FILE%" (
   pause
   exit /b 1
 )
-rem Read Windows environment names locally; no network or execution-policy changes.
+if not defined FOLIO_SKIP_CHECK if not exist "%~dp0Folio-Offline.txt" if exist "%~dp0Update-Folio.cmd" (
+  set "FOLIO_STARTUP=1"
+  "%~dp0Update-Folio.cmd"
+  exit /b
+)
+rem The PC and account names go only to the local file URL.
 set "FOLIO_URL="
 for /f "usebackq delims=" %%U in (`powershell.exe -NoLogo -NoProfile -NonInteractive -Command "$p=([System.Uri]$env:FOLIO_FILE).AbsoluteUri; $n=[Uri]::EscapeDataString($env:COMPUTERNAME); $u=[Uri]::EscapeDataString($env:USERNAME); Write-Output ($p+'?pc='+$n+'&user='+$u)"`) do set "FOLIO_URL=%%U"
 if not defined FOLIO_URL set "FOLIO_URL=%FOLIO_FILE%"

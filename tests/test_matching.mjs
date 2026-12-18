@@ -81,6 +81,18 @@ try {
     const {c, page} = await context();
     await page.goto(app);
     check('Opening HTML directly does not hardcode a person', /^(Good morning|Good afternoon|Good evening)\.$/.test(await page.locator('#home-greeting').innerText()));
+    const pkg = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
+    await page.getByRole('button', {name: 'Updates', exact: true}).click();
+    const info = page.getByRole('dialog');
+    check('The updates dialog shows the packaged version', (await info.innerText()).includes(pkg.version));
+    check('Update help explains both launcher and strictly offline mode', (await info.innerText()).includes('Update-Folio.cmd')
+      && (await info.innerText()).includes('Folio-Windows.html directly') && (await info.innerText()).includes('never uploads your PDFs'));
+    await info.getByRole('button', {name: 'Done'}).click();
+    await page.locator('#stamp').click();
+    check('Privacy details distinguish the optional GitHub check from PDF processing',
+      (await info.innerText()).includes('Start-Folio.cmd checks GitHub') && (await info.innerText()).includes('127.0.0.1:47321'));
+    await info.getByRole('button', {name: 'Done'}).click();
+    check('Update and privacy controls never contact the internet', !requests.length);
     await c.close();
   }
   for (const [file, original, replacement, expectedFont, size] of [

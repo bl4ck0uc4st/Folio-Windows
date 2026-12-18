@@ -9,6 +9,7 @@ The upstream source and prebuilt HTML must belong to commit
 from pathlib import Path
 import base64
 import hashlib
+import json
 import zlib
 import re
 import sys
@@ -170,6 +171,7 @@ PRIVACY_HANDLER = """  $('#stamp').addEventListener('click', () => {
         h('p', null, 'Folio Windows opens the files you choose, processes them in your browser, and saves results through your browser’s download controls.'),
         h('ul', null,
           h('li', null, 'PDF tools and existing-image imports work with Wi-Fi turned off. Receiving new phone scans needs your private Wi-Fi, but no internet connection.'),
+          h('li', null, 'Start-Folio.cmd checks GitHub for updates. The updater never sends your files, file names, PC name or signatures. Open Folio-Windows.html directly to skip the check.'),
           h('li', null, 'The page blocks internet connections. Scan to PDF can connect only to the scanner helper on this PC (127.0.0.1:47321). Your phone sends photos directly to that helper over your private Wi-Fi.'),
           h('li', null, 'Opened documents and received scans are held in memory. Save your PDF, stop phone scanning, and close Folio when finished.'),
           h('li', null, 'Tool settings stay in this browser. A signature is remembered only if you select “Remember on this PC”.'),
@@ -203,6 +205,8 @@ def patch_module(name, text):
         text = replace_once(text, "const src = await createSource(f, kind);", "const src = await createSource(f, kind, tool);")
         text = text.replace("open it in Preview and use File › Print › Save as PDF first.", "use Unlock PDF with your password first.")
         text = replace_once(text, "const USER_NAME = 'Vraj';", source_text("greeting.js"))
+        text = replace_once(text, "function homeView() {", source_text("updates.js") + "\nfunction homeView() {")
+        text = replace_once(text, "h('p', { class: 'home-foot' },", "updateInfoRow(),\n      h('p', { class: 'home-foot' },")
         start = text.index("function greeting() {", text.index("const TOOL_WORDS"))
         end = text.index("function filterTools(q) {", start)
         text = text[:start] + text[end:]
@@ -304,6 +308,11 @@ def build(upstream, output):
     app = "(function () {\n" + "\n".join(
         f"/* ===== {p.name} ===== */\n" + patch_module(p.name, p.read_text(encoding="utf-8"))
         for p in sorted((upstream / "src/js").glob("*.js"))) + "\n})();\n"
+    project = Path(__file__).resolve().parent.parent
+    version = json.loads((project / 'package.json').read_text(encoding='utf-8'))['version']
+    if not re.fullmatch(r'[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}', version):
+        raise ValueError('Expected a three-part Folio version')
+    app = replace_once(app, '__FOLIO_VERSION__', version)
     if re.search(r"</script|<!--", app, re.I):
         raise ValueError("Application contains an HTML script terminator")
     html, count = re.subn(pattern, lambda m: "<script>\n" + app + "</script>", html, flags=re.S)
@@ -315,6 +324,8 @@ def build(upstream, output):
     if "connect-src http://127.0.0.1:47321 blob: data:;" not in html:
         raise ValueError("Expected the pinned loopback-only network policy")
     html = replace_once(html, "<title>Folio</title>", "<title>Folio Windows</title>")
+    html = replace_once(html, "<title>Folio Windows</title>",
+        f'<meta name="folio-version" content="{version}">\n<title>Folio Windows</title>')
     html = replace_once(html, '<div class="brand-sub">PDF tools that work offline</div>',
         '<div class="brand-sub">PDF tools · fully offline</div>')
     html = replace_once(html, '<div class="brand-name">Folio</div>',
@@ -332,7 +343,9 @@ def build(upstream, output):
     html = replace_once(html, "</style>", source_text('xfa.css') + css + "\n</style>")
     html = re.sub(r"(?m)^//# sourceMappingURL=.*$", "", html)
     target = output / "Folio-Windows.html"
-    target.write_text(html, encoding="utf-8")
+    target.write_bytes(html.encode("utf-8"))
+    updater = source_text('updater_header.cmd') + '\n# Folio updater code\n' + source_text('updater.ps1')
+    (output / 'Update-Folio.cmd').write_bytes(updater.replace('\n', '\r\n').encode('ascii'))
     (output / "application-check.js").write_text(app, encoding="utf-8")
     print(f"Built {target} ({target.stat().st_size:,} bytes)")
     return target

@@ -13,6 +13,16 @@ Merge, split, edit, sign, compress, and convert documents on your own computer. 
 
 The launcher selects an installed Edge or Chrome browser. It does not install software or request administrator access. You can also use the HTML file by itself.
 
+## Updates in 1.4.0
+
+**Already using Folio 1.0–1.3.1?** Download [Folio-Updater.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Updater.zip) once. Extract **Update-Folio.cmd** into your existing Folio folder, beside **Folio-Windows.html**, and double-click it. Keep Folio in its own writable folder.
+
+**Start-Folio.cmd** checks for a newer version on launch. If one is available, you’ll see the changes and download size. Choose **Update now** to download, verify and open the new version, or **Later** to keep using your copy. If GitHub is unreachable, Folio opens without a prompt. You can also run **Update-Folio.cmd** at any time.
+
+**Your PDF work stays offline.** The Windows updater requests version information from GitHub and downloads app files only after you choose to update. GitHub receives normal connection details such as your IP address. Folio does not send your documents, scans, signatures, file names, PC name or account name. To skip startup checks, open **Folio-Windows.html** directly or create an empty **Folio-Offline.txt** next to the launcher.
+
+Save your work before switching: open tabs keep their old version. The updater uses Windows PowerShell 5.1, checks the package size and SHA-256 against the release information, and backs up replaced files in a `Folio-backup-…` folder. If replacing a file fails, it tries to restore the previous files. [Read the update notes](CHANGELOG.md).
+
 ## New in 1.3.1
 
 **Edit text** now separates different colours even within one line. Replacements inherit the original lettering and preserve the artwork behind the text. [See a before-and-after comparison](#edit-existing-text).
@@ -103,6 +113,7 @@ For supported horizontal text, Folio removes the original letters from the page 
 
 - PDF processing happens in your browser on your computer. The phone resizes photos locally before sending them directly to your PC.
 - The desktop page blocks internet and other LAN connections. Its only HTTP exception is `http://127.0.0.1:47321`, the optional scanner helper on this PC. In-memory `blob:` and `data:` resources are also allowed.
+- The [Windows updater](#updates-in-140) runs separately. No background updater or service is installed.
 - PDF tools and PC image imports work without Wi-Fi. Receiving new phone scans needs a local network, but no internet connection.
 - The desktop API requires a pairing token and a loopback connection. The phone uses a separate temporary secret link; it cannot open the desktop API or browse PC files.
 - Opened documents and received scans are held in memory. Stop the scanner and close Folio when finished.
@@ -139,7 +150,7 @@ Checks cover all 22 screens, password protection and removal, XFA preview, water
 
 Phone-scanning tests use two browser contexts and the actual Python helper to check uploads, automatic arrival, capture order, removal from both screens, reloads, new scans, stale uploads, offline PDF export, shutdown, and the loopback-only network exception.
 
-Tests ran in Chromium 158 on Linux. Native Windows, firewall prompts, and physical iPhone/Android camera capture were not available for testing. The Windows launchers were reviewed statically.
+Tests ran in Chromium 158 and PowerShell 7 on Linux. Updater tests used local release files and simulated network responses and button clicks. Native Windows dialogs, batch launchers, live update delivery, firewall prompts and physical iPhone/Android camera capture still need testing on their target devices.
 
 ## Source and rebuilding
 
@@ -176,4 +187,13 @@ python tests/verify_pdf_tools.py
 
 The PDF tests include a synthetic XFA file. To also check the five-page visitor visa form, set `FOLIO_IRCC_SAMPLE` to a local blank IMM 5257 E PDF before running the tests. No immigration forms or user documents are distributed with Folio.
 
-Build the portable ZIP with `python source/package_windows.py` after rebuilding the app into the repository root and updating its instructions.
+### Prepare a release
+
+Set `version` and `updateSummary` in `package.json`, sync the lockfile, and rebuild into the repository root. Update the instructions and checks, then run:
+
+```powershell
+python source/package_windows.py
+powershell.exe -NoProfile -File tests\test_updater.ps1
+```
+
+Publish `dist/Folio-Windows.zip`, `dist/Folio-Updater.zip` and `dist/update.json` together on `main` with the corresponding source and generated files. The updater reads the version and checksum from that manifest on GitHub; it skips Git checkouts. Test the Windows launchers in an extracted copy.

@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; child-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src http://127.0.0.1:47321 blob: data:; media-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="folio-version" content="1.4.0">
 <title>Folio Windows</title>
 <style>
 :root {
@@ -1262,6 +1263,11 @@ kbd {
 .greeting-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
 .greeting-title h1 { overflow-wrap: anywhere; }
 .greeting-label { display: block; margin: 16px 0 6px; font-weight: 600; }
+.folio-version { margin: 28px auto 0; display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 13px; }
+.folio-version .btn.quiet { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.folio-version + .home-foot { margin-top: 6px; }
+.folio-update-info { line-height: 1.55; }
+.folio-update-info strong { color: var(--text); }
 .ed-original-style { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
 .ed-hitbox:not(:hover) { background: transparent; }
 .ed-page { isolation: isolate; }
@@ -6053,6 +6059,30 @@ function filterTools(q) {
   for (const g of $$('.tool-group', dir)) g.classList.toggle('empty', !$$('.tool-card:not(.miss)', g).length);
   $('#no-match').hidden = shown > 0 || !words.length;
 }
+/* The Windows launcher handles updates. This page has no internet access. */
+const FOLIO_VERSION = '1.4.0';
+
+function updateInfoRow() {
+  return h('div', {class: 'folio-version'},
+    h('span', null, 'Folio Windows ' + FOLIO_VERSION),
+    button('Updates', null, showUpdateInfo, 'btn quiet small', 'How to update Folio Windows'));
+}
+
+function showUpdateInfo() {
+  openModal({
+    title: 'Folio Windows ' + FOLIO_VERSION,
+    body: h('div', {class: 'folio-update-info'},
+      h('p', null, h('strong', null, 'You’re using the offline version. '),
+        'Updates add features and fixes. Folio never uploads your PDFs, scans or signatures. They stay on your PC.'),
+      h('p', null, h('strong', null, 'Check now. '),
+        'Open Update-Folio.cmd in your Folio folder. If a newer version is available, choose Update now. Folio will reopen when it’s ready.'),
+      h('p', null, h('strong', null, 'When you start Folio. '),
+        'Start-Folio.cmd checks for a new version. Choose Later to keep working. Open Folio-Windows.html directly to skip all checks.'),
+      h('p', {class: 'hint'}, 'Only the Windows updater contacts GitHub. GitHub receives normal connection details such as your IP address. The updater never sends your computer name or file names.')),
+    actions: [{label: 'Done', primary: true, value: true}],
+  });
+}
+
 function homeView() {
   const search = h('input', {
     id: 'tool-search', type: 'search', placeholder: 'Find a tool', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Find a tool',
@@ -6083,6 +6113,7 @@ function homeView() {
   return {
     content: h('div', { class: 'home' }, head, recent, h('div', { class: 'directory' }, cols),
       h('p', { class: 'no-match', id: 'no-match', hidden: true }, 'No tool matches that. Try a word like “merge”, “sign” or “Word”.'),
+      updateInfoRow(),
       h('p', { class: 'home-foot' }, 'Inside a tool, drag files in or press ', h('kbd', null, 'Ctrl'), ' + ', h('kbd', null, 'O'), '. Press ', h('kbd', null, '/'), ' here to search.')),
   };
 }
@@ -6234,6 +6265,7 @@ function init() {
         h('p', null, 'Folio Windows opens the files you choose, processes them in your browser, and saves results through your browser’s download controls.'),
         h('ul', null,
           h('li', null, 'PDF tools and existing-image imports work with Wi-Fi turned off. Receiving new phone scans needs your private Wi-Fi, but no internet connection.'),
+          h('li', null, 'Start-Folio.cmd checks GitHub for updates. The updater never sends your files, file names, PC name or signatures. Open Folio-Windows.html directly to skip the check.'),
           h('li', null, 'The page blocks internet connections. Scan to PDF can connect only to the scanner helper on this PC (127.0.0.1:47321). Your phone sends photos directly to that helper over your private Wi-Fi.'),
           h('li', null, 'Opened documents and received scans are held in memory. Save your PDF, stop phone scanning, and close Folio when finished.'),
           h('li', null, 'Tool settings stay in this browser. A signature is remembered only if you select “Remember on this PC”.'),

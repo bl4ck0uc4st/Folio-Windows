@@ -3,6 +3,7 @@ https://github.com/bl4ck0uc4st/folio
 Inspected upstream commit: 1c4edf9a3542ccf86e14593af7c030b00f7f93ef
 
 Windows adaptation:
+- Optional Windows updater, release checks, backups and offline startup.
 - Offline AES-256 lock/unlock, PDF and XFA reading, and watermark previews.
 - Size comparisons, lossless compression and additional image compression.
 - Local Windows PC-name greeting with a saved display-name override.
@@ -44,7 +45,8 @@ Additional bundled software:
 This software is based in part on the work of the Independent JPEG Group.
 See source/NOTICES.txt for additional license texts and notices.
 
-The links are attribution text. Opening or using Folio does not contact them.
+The PDF page does not contact these links. The separate Windows updater
+contacts GitHub for release information and approved app downloads.
 
 REBUILD
 Obtain the upstream repository at the commit above. Install Python 3 and Node.js.

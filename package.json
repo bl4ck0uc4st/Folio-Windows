@@ -1,6 +1,7 @@
 {
   "name": "folio-windows",
-  "version": "1.3.1",
+  "version": "1.4.0",
+  "updateSummary": "Get new features from the Windows launcher or the standalone updater. Your PDF work stays offline.",
   "private": true,
   "description": "Local PDF tools for Windows",
   "scripts": {

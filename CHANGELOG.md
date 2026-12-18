@@ -1,5 +1,14 @@
 # Folio Windows update notes
 
+## 1.4.0 - December 18, 2026
+
+**Update Folio without downloading and extracting a new ZIP yourself.** Open **Start-Folio.cmd** to see whether an update is available. Choose **Update now** to install and open it or **Later** to keep working. If you’re offline, Folio opens as usual.
+
+- **Upgrading from 1.0–1.3.1:** Extract [Folio-Updater.zip](https://github.com/bl4ck0uc4st/Folio-Windows/raw/refs/heads/main/dist/Folio-Updater.zip) into your Folio folder once, then run **Update-Folio.cmd**. Future versions include the updater.
+- **Privacy:** Only the updater contacts GitHub for version information and app files. PDFs, scans and signatures stay on your PC. Open **Folio-Windows.html** directly or create **Folio-Offline.txt** beside the launcher to skip startup checks.
+- **Recovery:** Folio verifies the download, backs up the previous app files and attempts to restore them if installation fails. Existing tabs stay open.
+- **Home:** Select **Updates** to see your version, instructions and the privacy note.
+
 ## 1.3.1 - December 17, 2026
 
 **Edit a coloured word without changing the rest of the line.** In **Edit PDF → Edit text**, click the word or phrase you want to change. Type the replacement and press **Esc** to finish. Clear the box to delete the text, or press **Ctrl+Z** to undo.

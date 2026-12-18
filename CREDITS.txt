@@ -3,8 +3,9 @@ https://github.com/bl4ck0uc4st/folio
 Inspected upstream commit: 1c4edf9a3542ccf86e14593af7c030b00f7f93ef
 
 Windows adaptation:
+- Glacier light and dark themes, direct file opening and favorite tools.
 - Optional Windows updater, release checks, backups and offline startup.
-- Offline AES-256 lock/unlock, PDF and XFA reading, and watermark previews.
+- Offline AES-256 locking, password removal, PDF and XFA reading, and watermarks.
 - Size comparisons, lossless compression and additional image compression.
 - Local Windows PC-name greeting with a saved display-name override.
 - Live greeting updates based on the PC clock.
@@ -40,6 +41,7 @@ DrawingML shape outlines — ECMA-376 definitions distributed with Apache POI
   (Apache-2.0): https://github.com/apache/poi
 
 Additional bundled software:
+- DM Sans by the DM Sans Project Authors (SIL Open Font License 1.1).
 - qpdf 12.2.0 (Apache-2.0) via @neslinesli93/qpdf-wasm 0.3.1 (ISC).
 - PDF.js 3.11.174 form layout styles (Apache-2.0).
 This software is based in part on the work of the Independent JPEG Group.

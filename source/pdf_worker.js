@@ -13,7 +13,7 @@ self.onmessage = async ({data: {wasm, input, operation, password, quality}}) => 
     mod.FS.writeFile(src, input);
     const call = (...args) => mod.callMain([src, ...args]);
     let args;
-    if (operation === 'unlock') {
+    if (operation === 'remove') {
       const test = call('--password=' + password, '--is-encrypted');
       if (badPassword) return fail('password');
       if (test !== 0) return fail(test === 2 ? 'plain' : 'failed');

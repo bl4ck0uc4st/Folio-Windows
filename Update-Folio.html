@@ -7,14 +7,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://raw.githubusercontent.com/bl4ck0uc4st/Folio-Windows/main/dist/update.json https://raw.githubusercontent.com/bl4ck0uc4st/Folio-Windows/main/Folio-Windows.html; base-uri 'none'; form-action 'none'">
 <title>Updates · Folio Windows</title>
 <style>
-  :root {color-scheme:light dark;--paper:#f6f7f5;--panel:white;--ink:#0d6a65;--text:#18201e;--mute:#53625e;--rule:#dce2e0;--on:#fff}
-  @media (prefers-color-scheme:dark){:root{--paper:#141a19;--panel:#1b2321;--ink:#89d6cf;--text:#eef5f2;--mute:#afc1bc;--rule:#36433f;--on:#132421}}
+  :root {color-scheme:light dark;--paper:#f6f8fc;--panel:white;--ink:#225de7;--text:#16233c;--mute:#586881;--rule:#e0e6ef;--on:#fff}
+  @media (prefers-color-scheme:dark){:root{--paper:#090f1d;--panel:#101a2c;--ink:#66f0e9;--text:#edf4ff;--mute:#b0bed7;--rule:#223350;--on:#092131}}
   *{box-sizing:border-box}
   body{background:var(--paper);color:var(--text);font:15px/1.55 "Segoe UI",Arial,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;padding:18px}
   main{width:min(100%,526px);background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:clamp(22px,6vw,38px);box-shadow:0 12px 38px #172a240a}
   header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
   a{color:var(--ink);text-underline-offset:3px}
-  header a{display:inline-flex;align-items:center;gap:9px;font:600 24px/1 Georgia,serif;color:var(--text);text-decoration:none}
+  header a{display:inline-flex;align-items:center;gap:9px;font:700 24px/1 "Segoe UI",sans-serif;color:var(--text);text-decoration:none}
   svg{width:31px;color:var(--ink)}
   header span{color:var(--mute);font-size:12px;margin-left:auto}
   h1{font:600 clamp(24px,5vw,30px)/1.2 Georgia,serif;letter-spacing:-.02em;margin:32px 0 12px}
@@ -35,7 +35,7 @@
 <main>
   <header>
     <a href="https://github.com/bl4ck0uc4st/Folio-Windows" target="_blank" rel="noopener noreferrer" aria-label="Folio Windows on GitHub (opens in a new tab)">
-      <svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="currentColor"/><path fill="var(--on)" d="M9 6h8l5 5v13H9z"/><path d="M12 15h7m-7 3h7m-7 3h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Folio
+      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#83c5ff" d="M6 14Q6 10 10 8L28 1q6-2 6 4v23L6 40z"></path><path fill="#4389ff" d="M5 18q0-4 4-5l25-7q5-1 5 4v23L5 43z"></path><path fill="#265aef" d="M3 19q0-5 5-5h33l-6 11H16v4h16l-5 9H16v5q0 4-4 4H7q-4 0-4-4Z"></path><path fill="#1345cb" d="M16 25h19l-19 4z"></path></svg>Folio
     </a>
     <span id="version">Windows updates</span>
   </header>
@@ -52,12 +52,12 @@
   <aside><strong>Your PDFs stay on this PC.</strong> You’re using the offline version. This page only checks GitHub for new features and fixes. It never uploads PDFs, scans, signatures or your PC name.</aside>
   <footer>
     <span>Made by <a href="https://github.com/bl4ck0uc4st" target="_blank" rel="noopener noreferrer">Vraj Patel</a></span>
-    <a href="https://github.com/bl4ck0uc4st/Folio-Windows/blob/testing-v1.4.2/dist/Folio-Windows-Complete.zip" target="_blank" rel="noopener noreferrer">Download again</a>
+    <a href="https://github.com/bl4ck0uc4st/Folio-Windows/blob/main/dist/Folio-Windows-Complete.zip" target="_blank" rel="noopener noreferrer">Download again</a>
   </footer>
 </main>
 <script>
 'use strict';
-const BUNDLED_VERSION = "1.4.2";
+const BUNDLED_VERSION = "1.5.0";
 const APP = 'Folio-Windows.html';
 const FEED = 'https://raw.githubusercontent.com/bl4ck0uc4st/Folio-Windows/main/';
 const LIMIT = 32 * 1024 * 1024;
@@ -72,7 +72,7 @@ async function digest(bytes) {
   return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2,'0')).join('');
 }
 function validateRelease(info) {
-  if (info?.name !== 'folio-windows' || info.schema !== 2 || !validVersion(info.version) ||
+  if (info?.name !== 'folio-windows' || info.schema !== 2 || info.paused || !validVersion(info.version) ||
       typeof info.summary !== 'string' || !/^[ -~]{1,145}$/.test(info.summary)) {
     throw Error('GitHub did not return valid Folio update information.');
   }
@@ -203,7 +203,14 @@ async function check(onStartup) {
   let info;
   try {
     const data = await readGitHub('dist/update.json',8192,onStartup ? 3000 : 12000);
-    info = validateRelease(JSON.parse(new TextDecoder().decode(data)));
+    const release = JSON.parse(new TextDecoder().decode(data));
+    if (release?.name === 'folio-windows' && release.paused === true) {
+      if (onStartup) return openApp();
+      display('Updates are paused', 'The latest Windows build is under review. Nothing was downloaded or installed.',
+        'You can keep using your existing offline copy.');
+      return;
+    }
+    info = validateRelease(release);
   } catch {
     if (onStartup) return openApp();
     display('Couldn’t check for updates', 'GitHub is unavailable or the release information is invalid. Try again when connected, or open Folio offline.');

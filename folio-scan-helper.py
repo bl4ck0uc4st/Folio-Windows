@@ -385,13 +385,13 @@ PHONE_PAGE = r"""<!doctype html>
 <meta name="color-scheme" content="light dark">
 <title>Folio Windows - Phone scanner</title>
 <style>
-:root { --ink: #0F716C; --on-ink: #fff; --bg: #F2F4F7; --card: #fff; --text: #1D2126; --muted: #5B6470; --line: #D8DDE3; --ok: #20724D; --bad: #B5352B; }
-@media (prefers-color-scheme: dark) { :root { --ink: #65D1C7; --on-ink: #092B28; --bg: #15171A; --card: #22262B; --text: #E6E8EB; --muted: #A0A8B3; --line: #343A41; --ok: #5CC796; --bad: #FF8073; } }
+:root { --ink: #225de7; --on-ink: #fff; --bg: #F2F4F7; --card: #fff; --text: #1D2126; --muted: #5B6470; --line: #D8DDE3; --ok: #20724D; --bad: #B5352B; }
+@media (prefers-color-scheme: dark) { :root { --ink: #66f0e9; --on-ink: #092131; --bg: #090f1d; --card: #101a2c; --text: #E6E8EB; --muted: #A0A8B3; --line: #343A41; --ok: #5CC796; --bad: #FF8073; } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
 body { min-height: 100vh; padding: env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom)); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; }
-.brand { font-weight: 700; letter-spacing: -.01em; }
+.brand { display:flex; align-items:center; gap:6px; font-weight: 700; letter-spacing: -.01em; }
 .status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: var(--card); font-size: 13px; color: var(--muted); box-shadow: 0 0 0 1px var(--line); }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
 .status.off i { background: var(--bad); }
@@ -423,7 +423,7 @@ footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px calc(
 </style>
 </head>
 <body>
-<header data-pc="__PC__"><div class="brand">Folio Windows</div><div class="status" id="status"><i></i><span id="connection-label">Connecting to __PC__</span></div></header>
+<header data-pc="__PC__"><div class="brand"><svg width="25" height="25" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#83c5ff" d="M6 14Q6 10 10 8L28 1q6-2 6 4v23L6 40z"></path><path fill="#4389ff" d="M5 18q0-4 4-5l25-7q5-1 5 4v23L5 43z"></path><path fill="#265aef" d="M3 19q0-5 5-5h33l-6 11H16v4h16l-5 9H16v5q0 4-4 4H7q-4 0-4-4Z"></path><path fill="#1345cb" d="M16 25h19l-19 4z"></path></svg>Folio Windows</div><div class="status" id="status"><i></i><span id="connection-label">Connecting to __PC__</span></div></header>
 <div id="scan">
   <main>
     <div class="notice" id="notice" hidden></div>

@@ -1,4 +1,43 @@
-﻿FOLIO WINDOWS 1.4.2 — WINDOWS TEST BUILD (testing-v1.4.2)
+﻿FOLIO WINDOWS 1.5.0 — GLACIER • DECEMBER 18, 2026
+Windows preview • Automatic updates paused
+
+Microsoft Defender reported Trojan:Script/Ulthar.A!ml in Folio-Windows.html
+inside an earlier ZIP. The alert did not include a version or file digest.
+Its cause is unresolved. No Microsoft Defender scan of this build was
+available here. Keep blocked files blocked. These hashes identify the
+build; they are not antivirus results.
+
+SHA-256
+Folio-Windows-Complete.zip (nine files, including the optional Windows tools)
+a80ae222cb3a8081ddd1bdb19392fdf482ce06f7314cb943398710bc7a3aa8be
+Folio-Windows.zip (four files for legacy page updates)
+972ae6d08d854e75db94106b34fca94d8cb29f1c1d3d68173ec97a48f321471d
+Folio-Windows.html (identical in both archives)
+c9485a1a5a498b0fe5636f59963c4380936cab0ded6f5aad9c74942d3b19c246
+
+Browser and file checks on Linux
+- Glacier: both themes, all 23 tool screens, 11 window widths (320–1440),
+  persistent theme, search, categories, favorites, keyboard navigation,
+  opening PDFs and CSV, dropping PNG files and merging two pages. An
+  open editor document stayed in place when changing the theme.
+- 40 PDF browser checks: password flows, watermarks, compression, read-only
+  forms and all five pages of the blank IMM 5257 E sample. Unlock opened
+  Reader with no download. Incorrect or missing passwords gave no export.
+  PyMuPDF and pypdf confirmed that the separate copy opened unencrypted,
+  preserving text, links, rotations and form values. The original was locked.
+- 69 browser and 41 independent file checks for greetings, privacy,
+  update controls and styled editing.
+- 16 helper tests and 29 scan checks with an emulated phone and the
+  actual Python helper. Both exported pages were independently rendered.
+- 14 updater tests with simulated GitHub responses, including the paused
+  feed, folder backups, digest failures and refusal to downgrade.
+
+Still to test on Windows: Defender, native launchers and folder dialogs,
+physical camera, Wi-Fi and firewall prompts. Live installation of an
+automatic update was not tested.
+
+ARCHIVED CHECKS — PREVIOUS BUILDS ONLY
+FOLIO WINDOWS 1.4.2 — WINDOWS TEST BUILD (testing-v1.4.2)
 December 18, 2026 — Browser updater and project links
 
 A previous Defender report named Folio-Windows.html inside the ZIP.

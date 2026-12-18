@@ -1,10 +1,15 @@
 {
   "schema": 2,
   "name": "folio-windows",
-  "version": "1.4.2",
-  "summary": "New GitHub and download links. Get the complete ZIP for the new browser updater that needs no PowerShell.",
-  "bytes": 1482421,
-  "sha256": "de68cb719e9846d009a9c0d3ff396d2246c94fb4ee0aa4191a04a3dbd096e420",
-  "pageBytes": 3651440,
-  "pageSha256": "5b0f6b5cf59461c5c034e0898b4989f735fe711ee348cc2589f4a697316135be"
+  "paused": true,
+  "candidate": {
+    "schema": 2,
+    "name": "folio-windows",
+    "version": "1.5.0",
+    "summary": "Glacier adds light and dark themes, favorite tools, direct file opening, and a separate Remove PDF Password action for password-free copies.",
+    "bytes": 1560124,
+    "sha256": "972ae6d08d854e75db94106b34fca94d8cb29f1c1d3d68173ec97a48f321471d",
+    "pageBytes": 3777263,
+    "pageSha256": "c9485a1a5a498b0fe5636f59963c4380936cab0ded6f5aad9c74942d3b19c246"
+  }
 }

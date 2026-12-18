@@ -1,6 +1,6 @@
 ﻿FOLIO WINDOWS — PORTABLE, LOCAL PDF TOOLS
 
-FOLIO WINDOWS 1.4.2 - BROWSER UPDATER TEST
+FOLIO WINDOWS 1.5.0 - GLACIER (WINDOWS PREVIEW)
 A prior Defender alert named Folio-Windows.html. This build has not been
 cleared by Windows Defender. Do not run blocked files or disable protection.
 
@@ -19,7 +19,16 @@ normal use after review.
 PDF tools work offline in Edge or Chrome. Phone scanning needs Python 3.8+
 on the PC and a shared private network. See SCAN FROM YOUR PHONE below.
 
+GLACIER
+- Choose Light or Dark below Shortcuts. In a small window, use the sun
+  and moon at the top. Folio remembers this choice in your browser.
+- Drag a PDF onto Home to read it, or select several to merge. Choose
+  Open files or press Ctrl+O. Use Ctrl+K to find any tool.
+- Click a star to keep a tool in Favorites. Recent lists tools, not files.
+
 UPDATES
+- The automatic update feed is paused during Windows review. This preview
+  is a manual download. These instructions apply once updates resume.
 - No PowerShell or Python is needed for updates. Use Edge or Chrome.
 - If you have the previous test copy, extract this entire ZIP into a new
   folder. Do not copy over the old launcher or source folder.
@@ -51,7 +60,7 @@ KEEP FILES ONLY ON THIS COMPUTER
 - Opened files and received scans are held in memory. Stop the scanner
   and close Folio when finished. The helper does not write photos to disk.
 - Settings are stored in this browser. Signatures are stored only when you
-  select "Remember on this PC". Click the privacy stamp at the lower left
+  select "Remember on this PC". Click the shield at the top
   for details or to forget saved signatures.
 - Browser extensions, Windows, and external backup/sync programs have their
   own settings. The app's network policy governs the app itself.
@@ -62,7 +71,7 @@ Organize: PDF Reader, merge PDFs/images, split/extract/delete pages, reorder,
 Edit and sign: text, notes, highlights, drawing, shapes, images, white-out,
   redaction, signatures, initials, dates, checkmarks, page numbers, and watermarks.
 Optimize: PDF compression.
-Protect: Lock PDF and Unlock PDF.
+Protect PDF: Lock PDF, Unlock PDF and Remove PDF Password.
 To PDF: images; local scan/photo cleanup; Word (.docx), PowerPoint (.pptx),
   Excel (.xlsx), and CSV/TSV.
 From PDF: JPG, Word (.docx), PowerPoint (.pptx), and Excel (.xlsx).
@@ -74,10 +83,14 @@ them. This is a read-only preview. Some dynamic features may be missing.
 Use the original in desktop Acrobat Reader to fill and validate IRCC forms
 and generate barcodes. Folio does not run scripts contained in PDFs.
 
-LOCK AND UNLOCK
+PROTECT PDF
 Lock PDF: type a new password twice to save an AES-256 protected copy.
 Keep your password safe. Folio does not store it and cannot recover it.
-Unlock PDF: use the current password to save a copy without encryption.
+Unlock PDF: open a protected document in Reader. Closing the tab ends
+this reading session. The file still needs its password next time.
+Remove PDF Password: choose your file, enter its current password and
+click Save without password. Open the new "(no password).pdf" copy
+without entering anything. The original file is unchanged.
 For editing restrictions on a file that opens without a password, use the
 owner password. Keep signed originals; rewriting can invalidate signatures.
 
@@ -94,7 +107,7 @@ compact. Flatten pages also tries an image-only copy. If that copy wins,
 it loses selectable text, links and form fields. Leave it off to keep them.
 
 PERSONAL GREETING
-The greeting follows the PC clock. Choose Personalize to enter your name.
+The greeting follows the PC clock. Click the profile icon to personalize it.
 The optional Windows launcher can detect your PC name locally. Opening the
 HTML directly uses your saved name or a greeting without a name.
 

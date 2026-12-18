@@ -23,6 +23,8 @@ function check(name, pass) { assert.ok(pass,name); ++count; console.log('PASS '+
 const el = sel => page.locator(sel);
 const button = name => page.getByRole('button',{name,exact:true});
 async function open(id, names) {
+  if (await el('#mobile-home').isVisible()) await el('#mobile-home').click();
+  await el('#tool-search').fill('');
   await el(`.nav-item[data-tool="${id}"]`).click();
   if (await el('.head-actions').getByText('Clear',{exact:true}).count()) await el('.head-actions').getByText('Clear',{exact:true}).click();
   await el('#file-input').setInputFiles([names].flat().map(file));
@@ -49,7 +51,12 @@ async function fillPassword(value) {
 }
 try {
   await page.goto(app+'?pc=DESKTOP-FOLIO');
-  check('All four new tools on home page',await el('.tool-card:is([data-tool=lock],[data-tool=unlock],[data-tool=reader],[data-tool=watermark])').count()===4);
+  await el('.desk-filter[data-group=protect]:visible').click();
+  check('Protect PDF separates lock, reading and password removal',
+    (await el('.tool-card:visible .tc-name').allTextContents()).join('|')==='Lock PDF|Unlock PDF|Remove PDF Password');
+  await el('.desk-filter[data-group=all]:visible').click();
+  await el('#tool-search').fill('remove pdf password');
+  check('Remove password search finds only the permanent copy tool',await el('.tool-card:visible').count()===1 && await el('.tool-card:visible').getAttribute('data-tool')==='remove');
   await el('#tool-search').fill('IRCC');
   check('IRCC search returns the reader',await el('.tool-card:visible').count()===1 && await el('.tool-card:visible').getAttribute('data-tool')==='reader');
   await open('lock','source.pdf');
@@ -66,19 +73,31 @@ try {
   await save('locked-again.pdf');
   check('Randomized ciphertext',!(await fs.readFile(file('locked.pdf'))).equals(await fs.readFile(file('locked-again.pdf'))));
   await open('unlock','locked.pdf');
+  const prior=downloads.length;
+  await el('#pw-input').fill(secret);
+  await button('Open').click();
+  await el('.pdf-paper canvas').waitFor();
+  check('Unlock opens Reader with no download',page.url().endsWith('#/reader') && downloads.length===prior);
+  await button('Remove PDF Password').click();
+  await el('.pdf-password').waitFor();
+  check('Reader forwards the protected file, never its password',await page.getByLabel('Current password').inputValue()==='' && (await el('.pdf-info-name').innerText()).includes('locked.pdf'));
+  await noDownload('Enter the current password');
   await fillPassword('wrong');
   await noDownload('didn’t work');
   await fillPassword(secret);
   await save('unlocked.pdf');
-  check('Password cleared after unlock',await page.getByLabel('Current password').inputValue()==='');
-  await open('unlock','source.pdf');
+  check('Download is clearly named and password field cleared',downloads.at(-1)==='locked (no password).pdf' && await page.getByLabel('Current password').inputValue()==='' && await el('.pdf-success').isVisible());
+  await open('reader','unlocked.pdf');
+  await el('.pdf-paper canvas').waitFor();
+  check('Downloaded copy reopens with no password dialog',!await el('#pw-input').count() && !await button('Remove PDF Password').count());
+  await open('remove','source.pdf');
   await fillPassword('arbitrary');
   await noDownload('already unlocked');
   for (const [source,pw,result] of [['existing-lock.pdf','sample-pass','legacy.pdf'],['restricted.pdf','owner-pass','owner.pdf']]) {
-    await open('unlock',source);
+    await open('remove',source);
     await fillPassword(pw);
     await save(result);
-    check('Unlock '+source, (await fs.stat(file(result))).size>200);
+    check('Remove password from '+source, (await fs.stat(file(result))).size>200);
   }
   await open('reader','locked.pdf');
   await el('#pw-input').fill(secret);

@@ -10,7 +10,8 @@ const updater = new URL('../Update-Folio.html', import.meta.url);
 const repo = 'https://github.com/bl4ck0uc4st/Folio-Windows';
 const base = 'https://raw.githubusercontent.com/bl4ck0uc4st/Folio-Windows/main/';
 const feed = base + 'dist/update.json';
-const release = JSON.parse(await readFile(new URL('../dist/update.json', import.meta.url)));
+const published = JSON.parse(await readFile(new URL('../dist/update.json', import.meta.url)));
+const release = published.paused ? published.candidate : published;
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
 const pageBytes = await readFile(app);
 const download = repo + '/blob/' + (pkg.downloadRef || 'main') + '/dist/Folio-Windows-Complete.zip';
@@ -65,6 +66,18 @@ test('home links open verified destinations in a separate tab and app stays offl
   assert.equal(requests.at(-1),feed);
 });
 
+test('review packages cannot reach new or legacy automatic update clients', async t => {
+  assert.equal(release.version,pkg.version);
+  if (pkg.updateChannel === 'stable') { assert.equal(published.paused,undefined); return; }
+  assert.equal(published.paused,true);
+  for (const k of ['version','sha256','bytes','pageBytes','pageSha256']) assert.ok(!(k in published));
+  const {page,requests}=await view(t,published);
+  await page.goto(updater.href+'#version=1.0.0');
+  await page.getByText('Updates are paused').waitFor();
+  assert.equal(await page.locator('#install').isVisible(),false);
+  assert.deepEqual(requests,[feed]);
+});
+
 test('manual check against an older schema-2 release never offers a downgrade', async t => {
   const {page,requests} = await view(t,{name:'folio-windows',schema:2,version:'1.4.1',summary:'Previous version'});
   await page.goto(updater.href);
@@ -73,7 +86,7 @@ test('manual check against an older schema-2 release never offers a downgrade', 
   assert.deepEqual(requests,[feed]);
 });
 
-for (const [label,info] of [['offline',null],['invalid',{...release,version:'1.4.2-beta'}],['current',release]]) {
+for (const [label,info] of [['offline',null],['invalid',{...release,version:'1.4.2-beta'}],['current',release],['paused',{...release,paused:true,version:'9.0.0'}]]) {
   test('startup opens the local app with its greeting when '+label,async t=>{
     const {page,requests} = await view(t,info);
     await page.goto(updater.href+'#startup=1&pc=TEST-PC',{waitUntil:'commit'});

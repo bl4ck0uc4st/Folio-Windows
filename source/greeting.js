@@ -27,6 +27,7 @@ function greeting() {
 function refreshGreeting() {
   const title = $('#home-greeting');
   if (title) title.textContent = greeting();
+  refreshInitials();
 }
 function personalizeGreeting() {
   const input = h('input', { id: 'greeting-name', type: 'text', class: 'text full', maxlength: '80', autocomplete: 'off', 'aria-label': 'Display name', value: cleanGreetingName(greetingProfile.displayName) });

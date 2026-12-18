@@ -9,6 +9,8 @@ import zipfile
 root = Path(__file__).resolve().parent.parent
 pkg = json.loads((root / 'package.json').read_text(encoding='utf-8'))
 version = pkg['version']
+if pkg.get('updateChannel') not in ('review', 'stable'):
+    raise ValueError('Select the review or stable update channel')
 if not re.fullmatch(r'(?:0|[1-9][0-9]{0,4})(?:\.(?:0|[1-9][0-9]{0,4})){2}', version):
     raise ValueError('Invalid release version')
 if not re.fullmatch(r'[ -~]{1,145}', pkg['updateSummary']):
@@ -31,6 +33,8 @@ def package(filename, entries):
     with zipfile.ZipFile(target, 'w') as archive:
         for name, path in entries.items():
             data = (root / path).read_bytes()
+            if name == 'NOTICES.txt':
+                data += b'\n' + (root / 'source/glacier/dm-sans-OFL.txt').read_bytes()
             if name.endswith(('.cmd', '.txt', '.py')):
                 data = data.replace(b'\r\n', b'\n')
                 if name.endswith(('.cmd', '.txt')):
@@ -65,5 +69,10 @@ manifest = {
     'sha256': hashlib.sha256(destination.read_bytes()).hexdigest(),
     'pageBytes': len(page), 'pageSha256': hashlib.sha256(page).hexdigest(),
 }
-destination.with_name('update.json').write_bytes((json.dumps(manifest, indent=2) + '\n').encode('ascii'))
-print(f"Update {version}: {manifest['sha256']}")
+# Old launchers ignore unknown fields, so a flag alone would still offer a test build.
+# Withhold every installable top-level version and digest until release review.
+feed = manifest if pkg['updateChannel'] == 'stable' else {
+    'schema': 2, 'name': pkg['name'], 'paused': True, 'candidate': manifest,
+}
+destination.with_name('update.json').write_bytes((json.dumps(feed, indent=2) + '\n').encode('ascii'))
+print(f"{pkg['updateChannel']} {version}: {manifest['sha256']}")

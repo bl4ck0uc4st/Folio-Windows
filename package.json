@@ -1,13 +1,14 @@
 {
   "name": "folio-windows",
-  "version": "1.4.2",
-  "downloadRef": "testing-v1.4.2",
+  "version": "1.5.0",
+  "downloadRef": "main",
+  "updateChannel": "review",
   "releaseDate": "2026-12-18",
-  "updateSummary": "New GitHub and download links. Get the complete ZIP for the new browser updater that needs no PowerShell.",
+  "updateSummary": "Glacier adds light and dark themes, favorite tools, direct file opening, and a separate Remove PDF Password action for password-free copies.",
   "private": true,
   "description": "Local PDF tools for Windows",
   "scripts": {
-    "test": "node tests/test_matching.mjs && node tests/test_phone_scan.mjs && node tests/test_pdf_tools.mjs",
+    "test": "node tests/test_glacier.mjs && node tests/test_matching.mjs && node tests/test_phone_scan.mjs && node tests/test_pdf_tools.mjs",
     "test:phone": "node tests/test_phone_scan.mjs",
     "test:updater": "node --test tests/test_updater.mjs"
   },

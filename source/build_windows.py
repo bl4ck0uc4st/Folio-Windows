@@ -50,7 +50,7 @@ def embed_engine(html, project):
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f'Expected qpdf-wasm 0.3.1: {name}')
         payloads.append(base64.b64encode(zlib.compress(data, 9)).decode('ascii'))
-    notices = source_text('NOTICES.txt')
+    notices = source_text('NOTICES.txt') + '\n' + source_text('glacier/dm-sans-OFL.txt')
     worker = source_text('pdf_worker.js')
     if re.search(r'</script|<!--', notices + worker, re.I):
         raise ValueError("Unexpected script terminator")
@@ -188,6 +188,33 @@ PRIVACY_HANDLER = """  $('#stamp').addEventListener('click', () => {
   });"""
 
 
+def patch_desktop(text):
+    # Keep the upstream tool registry, file queue, editor and routing.
+    logo = (Path(__file__).resolve().parents[1] / 'docs/glacier.svg').read_text(encoding='utf-8').strip()
+    modules = ['updates.js', 'glacier/icons.js', 'glacier/scene.js', 'glacier/desktop.js']
+    desktop = 'const GLACIER_MARK = ' + json.dumps(logo) + ';\n' + '\n'.join(source_text(p) for p in modules)
+    start = text.index("function greeting() {", text.index("const TOOL_WORDS"))
+    text = text[:start] + desktop + '\n\n' + text[text.index("/* ---------- Garbage collection", start):]
+    start = text.index("function buildNav() {")
+    text = text[:start] + text[text.index("function init() {", start):]
+    start = text.index("/* The home screen is a list of tools")
+    text = text[:start] + text[text.index("const KIND_WORDS =", start):]
+    for before, after in [
+        ("  buildNav();", "  buildDesktop();"),
+        ("  $('#mobile-home').addEventListener('click', () => go('home'));", ""),
+        ("  const v = t ? t.view() : homeView();", "  syncDesktop(t);\n  const v = t ? t.view() : homeView();"),
+        ("  if (!t) { pickToolFirst(); return; }", ""),
+        ("  if (S.tool === 'home') { pickToolFirst(); return addChain; }",
+         "  if (S.tool === 'home') {\n    addChain = addChain.then(() => importAtHome(files)).catch(e => toast(e.message, 'error'));\n    return addChain;\n  }"),
+        ("const accepts = () => !!TOOL[S.tool]", "const accepts = () => S.tool === 'home' || !!TOOL[S.tool]"),
+        ("$('#drop-target').textContent = t ? t.title : '';", "$('#drop-target').textContent = t ? t.title : 'Folio';"),
+        ("class: 'dz-art', html: DZ_ART", "class: 'dz-art', html: GLACIER_SCENE"),
+        ("class: 'head-title' }, toolIcon(t, true)", "class: 'head-title' }, toolMark(t)"),
+    ]:
+        text = replace_once(text, before, after)
+    return text
+
+
 def patch_module(name, text):
     if name == "41-scan.js":
         text = phone_scan(text)
@@ -197,28 +224,19 @@ def patch_module(name, text):
         text = replace_once(text, "optimize: 1, topdf: 2, frompdf: 3", "optimize: 1, protect: 3, topdf: 2, frompdf: 3")
         text = replace_once(text, "const TOOL_WORDS = {", """const TOOL_WORDS = {
   reader: 'read view open adobe acrobat reader xfa ircc immigration forms please wait',
-  lock: 'encrypt security password protect', unlock: 'decrypt security password unprotect',
+  lock: 'encrypt security password protect', unlock: 'unlock open read temporary password protect',
+  remove: 'remove pdf password protection decrypt unprotect save copy permanently',
   watermark: 'stamp logo text overlay copyright confidential draft',""")
         text = replace_once(text, "  const srcs = await openSources(list);\n  for (const src of srcs) tool.attach(src);",
             "  const srcs = await openSources(list, tool);\n  attachPdfSources(tool, srcs);")
         text = replace_once(text, "async function openSources(list) {", "async function openSources(list, tool) {")
         text = replace_once(text, "const src = await createSource(f, kind);", "const src = await createSource(f, kind, tool);")
-        text = text.replace("open it in Preview and use File › Print › Save as PDF first.", "use Unlock PDF with your password first.")
-        text = replace_once(text, "const USER_NAME = 'Vraj';", source_text("greeting.js"))
-        text = replace_once(text, "function homeView() {", source_text("updates.js") + "\nfunction homeView() {")
-        text = replace_once(text, "h('p', { class: 'home-foot' },", "updateInfoRow(),\n      h('p', { class: 'home-foot' },")
-        start = text.index("function greeting() {", text.index("const TOOL_WORDS"))
-        end = text.index("function filterTools(q) {", start)
-        text = text[:start] + text[end:]
-        text = replace_once(text, "h('h1', null, greeting()),", "h('div', { class: 'greeting-title' }, h('h1', { id: 'home-greeting' }, greeting()), button('Personalize', null, personalizeGreeting, 'btn quiet small', 'Choose the name in your greeting')),")
-        text = replace_once(text,
-            "scan: 'phone camera paper document'",
-            "scan: 'phone mobile camera wifi QR local image scanner paper cleanup document'")
-        text = replace_once(text,
-            "Open it in Preview and use File › Print › Save as PDF first.",
-            "Open it in a PDF viewer and use Print › Microsoft Print to PDF first.") if "Open it in Preview" in text else text
         text = text.replace("open it in Preview and use File › Print › Save as PDF first.",
-            "open it in a PDF viewer and use Print › Microsoft Print to PDF first.")
+                            "use Remove PDF Password to save a copy first.")
+        text = replace_once(text, "const USER_NAME = 'Vraj';", source_text("greeting.js"))
+        text = replace_once(text, "scan: 'phone camera paper document'",
+            "scan: 'phone mobile camera wifi QR local image scanner paper cleanup document'")
+        text = patch_desktop(text)
         start = text.index("  $('#stamp').addEventListener('click', () => {")
         end = text.index("  render();", start)
         text = text[:start] + PRIVACY_HANDLER + "\n" + text[end:]
@@ -331,14 +349,11 @@ def build(upstream, output):
     html = replace_once(html, "<title>Folio</title>", "<title>Folio Windows</title>")
     html = replace_once(html, "<title>Folio Windows</title>",
         f'<meta name="folio-version" content="{version}">\n<title>Folio Windows</title>')
-    html = replace_once(html, '<div class="brand">',
-        '<a class="brand" href="https://github.com/bl4ck0uc4st/Folio-Windows" target="_blank" '
-        'rel="noopener noreferrer" title="Folio Windows on GitHub" aria-label="Folio Windows on GitHub (opens in a new tab)">')
-    html = replace_once(html, '  </div>\n  <div class="mobile-bar">', '  </a>\n  <div class="mobile-bar">')
-    html = replace_once(html, '<div class="brand-sub">PDF tools that work offline</div>',
-        '<div class="brand-sub">PDF tools · fully offline</div>')
-    html = replace_once(html, '<div class="brand-name">Folio</div>',
-        '<div class="brand-name">Folio <span class="windows-edition">WINDOWS</span></div>')
+    html = replace_once(html, '<html lang="en">', '<html lang="en" data-theme="light">')
+    html = replace_once(html, '<title>Folio Windows</title>', '<title>Folio Windows</title>\n<link rel="icon" id="app-icon">')
+    start = html.index('<aside class="sidebar">')
+    end = html.index('<main class="main">', start)
+    html = html[:start] + '<aside class="sidebar" aria-label="Folio"></aside>\n' + html[end:]
     # The scanner is a separate file in the complete ZIP.
     html = embed_engine(html, Path(__file__).resolve().parent.parent)
     html, count = re.subn(r'<script type="text/plain" id="scan-helper-src">.*?</script>',
@@ -346,6 +361,11 @@ def build(upstream, output):
     if count != 1:
         raise ValueError("Embedded helper not found")
     css = (Path(__file__).parent / "windows.css").read_text(encoding="utf-8")
+    css += source_text('glacier/glacier.css')
+    for weight, face in [(400, 'regular'), (700, 'bold')]:
+        font = (project / 'source' / 'glacier' / f'dm-{face}.woff').read_bytes()
+        data = base64.b64encode(font).decode('ascii')
+        css += f'\n@font-face{{font-family:Desk;font-weight:{weight};font-display:swap;src:url(data:font/woff;base64,{data}) format("woff")}}'
     html = replace_once(html, "</style>", source_text('xfa.css') + css + "\n</style>")
     html = re.sub(r"(?m)^//# sourceMappingURL=.*$", "", html)
     target = output / "Folio-Windows.html"

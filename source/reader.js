@@ -10,8 +10,8 @@ function attachPdfSources(tool, list) {
         toast(`Skipped “${src.name}”. Open this Adobe form in PDF Reader.`, 'warn', 8500);
       }
     } else if (src.encrypted && ['lock','watermark','compress'].includes(tool.id)) {
-      toast(`Unlock “${src.name}” first to keep its text and forms.`, 'warn', 9500,
-        {label:'Unlock PDF', run:() => { go('unlock'); addFiles([src.file]); }});
+      toast(`Save a password-free copy of “${src.name}” first to keep its text and forms.`, 'warn', 9500,
+        {label:'Remove PDF Password', run:() => { go('remove'); addFiles([src.file]); }});
     } else {
       tool.attach(src);
     }
@@ -80,7 +80,12 @@ defineTool({
     const warning = 'Read-only Adobe form. Scripts and validation are off. Use the original in desktop Acrobat Reader to fill, validate and generate IRCC barcodes.';
     const status = h('span', {class:'pdf-filename', title:src.name}, src.name);
     return {
-      actions:pdfActions(this),
+      actions:[
+        ...(src.encrypted ? [button('Remove PDF Password', 'unlock', () => {
+          go('remove'); addFiles([src.file]);
+        })] : []),
+        ...pdfActions(this)
+      ],
       toolbar: h('div', {class:'pdf-reader-header'}, status, src.xfa && h('span', {class:'pdf-caution'}, warning)),
       content:stage,
       bar:bar([prev,field('Page',pageInput),summary('of '+src.pages),next], [field('Zoom',zoom)]),
